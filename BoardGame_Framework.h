@@ -249,12 +249,11 @@ namespace bgf {
             std::cout << "Choose " << label << " type:\n"
                 << "1. Human\n"
                 << "2. Random Computer\n"
-                << "3. Smart AI\n> ";
             int choice = 1;
             while (!(std::cin >> choice) || choice < 1 || choice > 3) {
                 std::cin.clear();
                 std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                std::cout << "Invalid choice. Enter 1, 2, or 3: ";
+                std::cout << "Invalid choice. Enter 1, 2: ";
             }
             if (choice == 2) return PlayerType::RANDOM;
             if (choice == 3) return PlayerType::AI;
