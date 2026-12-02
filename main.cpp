@@ -2,8 +2,8 @@
 #include "XO_Game.h"
 #include <iostream>
 #include <limits>
-#include <Numerical_Game.h>
-#include <Memory_Game.h>
+#include "Numericalgame.h"
+#include "Memory_Game.h"
 using namespace std;
 using namespace bgf;
 
@@ -17,7 +17,7 @@ void play_xo() {
 }
 void play_memory() {
     auto ui = make_shared<MemoryConsoleUI>();
-    auto board = make_shared<memoryBoard>();
+    auto board = make_shared<MemoryBoard>();
     auto players = ui->setup_players();
     GameEngine<char> game(board, players, ui);
     game.run();
@@ -26,9 +26,9 @@ void play_numerical() {
     auto ui = make_shared<NumericalConsoleUI>();
     auto board = make_shared<NumericalBoard>();
     auto players = ui->setup_players();
-}
 
-    GameEngine<char> game(board, players, ui);
+
+    GameEngine<int> game(board, players, ui);
     game.run();
 }
 
