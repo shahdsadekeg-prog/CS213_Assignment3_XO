@@ -30,7 +30,7 @@ bool NumericalBoard::is_odd_turn() const {
 	return(n_moves % 2 == 0);
 }
 bool NumericalBoard::is_line_15(int a, int b, int c) const {
-	return a != 0 && b != 0 && c != 0(a + b + c == 15);
+	return a != 0 && b != 0 && c != 0&&(a + b + c == 15);
 }
 bool NumericalBoard::valid_for_turn(int num) const {
 	if (num < 1 || num>9 || used_nums[num])
@@ -38,7 +38,7 @@ bool NumericalBoard::valid_for_turn(int num) const {
 	return is_odd_turn() ? (num % 2 == 1) : (num % 2 == 0);
 }
 int NumericalBoard::score_line(int a, int b, int c) const {
-	if (a != 0, b != 0, c != 0) {
+	if (a != 0&& b != 0&& c != 0) {
 		return(a + b + c == 15) ? 100 : -10;
 	}
 	int filled = (a != 0, b != 0, c != 0);
