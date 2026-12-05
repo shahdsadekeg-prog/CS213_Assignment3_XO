@@ -212,12 +212,8 @@ namespace bgf {
         PlayerType prompt_player_type(const std::string& label) {
             std::cout << "Choose " << label << " type:\n"
                 << "1. Human\n"
-<<<<<<< HEAD
                 << "2. Random Computer\n"
                 << "3. Smart AI\n> ";
-=======
-                << "2. Random Computer\n";
->>>>>>> 1f558e51f1f8c7714a3996b9f434f5d37d1f0764
             int choice = 1;
             while (!(std::cin >> choice) || choice < 1 || choice > 3) {
                 std::cin.clear();
