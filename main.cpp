@@ -1,5 +1,4 @@
 ﻿#include "BoardGame_Framework.h"
-#include "XO_Game.h"
 #include <iostream>
 #include <limits>
 #include "Numericalgame.h"
@@ -7,22 +6,14 @@
 using namespace std;
 using namespace bgf;
 
-void play_xo() {
-    auto ui = make_shared<XOConsoleUI>();
-    auto board = make_shared<XOBoard>();
-    auto players = ui->setup_players();
-
-    GameEngine<char> game(board, players, ui);
-    game.run();
-}
-void play_memory() {
+ static void play_memory() {
     auto ui = make_shared<MemoryConsoleUI>();
     auto board = make_shared<MemoryBoard>();
     auto players = ui->setup_players();
     GameEngine<char> game(board, players, ui);
     game.run();
 }
-void play_numerical() {
+ static void play_numerical() {
     auto ui = make_shared<NumericalConsoleUI>();
     auto board = make_shared<NumericalBoard>();
     auto players = ui->setup_players();
@@ -38,9 +29,8 @@ int main() {
         cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
-            << "1. Classic X-O (3x3)\n"
-            << "2. Numerical Tic-Tac-Toe\n"
-            << "3. Memory Tic-Tac-Toe\n"
+            << "1. Numerical Tic-Tac-Toe\n"
+            << "2. Memory Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -58,12 +48,9 @@ int main() {
 
         switch (choice) {
         case 1:
-            play_xo();
-            break;
-        case 2:
             play_numerical();
             break;
-        case 3:
+        case 2:
             play_memory();
             break;
 
