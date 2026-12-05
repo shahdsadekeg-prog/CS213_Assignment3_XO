@@ -88,7 +88,7 @@ std::vector<bgf::Move<char>> XOBoard::get_valid_moves(char symbol) const {
 }
 
 
-// ==================== XOMinimaxPlayer ====================
+/* ==================== XOMinimaxPlayer ====================
 
 
 XOMinimaxPlayer::XOMinimaxPlayer(std::string name, char symbol)
@@ -163,7 +163,7 @@ std::optional<bgf::Move<char>> XOMinimaxPlayer::choose_move() {
 
     return best_move;
 }
-
+*/
 
 // ==================== XOConsoleUI ====================
 
