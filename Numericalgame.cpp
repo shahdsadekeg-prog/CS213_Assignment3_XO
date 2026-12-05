@@ -1,25 +1,7 @@
 #include "Numericalgame.h"
 #include<iostream>
 #include<limits>
-namespace {
-	class SmartNumericalAI :public bgf::Player<int> {
-	public:
-		SmartNumericalAI(std::string name, int symbol) :bgf::Player<int>(std::move(name), symbol, bgf::PlayerType::AI) {}
-		std::optional<bgf::Move<int>> choose_move() override {
-			const bgf::Board<int>* base = get_board_ptr();
-			const NumericalBoard* num_board = dynamic_cast<const NumericalBoard*>(base);
-			if (!num_board) return std::nullopt;
-			if (auto smart = num_board->choose_smart_move(symbol)) {
-				return smart;
-			}
-		    std::vector<bgf::Move<int>> moves = num_board->get_valid_moves(symbol);
-			if (moves.empty()) return std::nullopt;
-			return moves.front();
 
-		}
-	};
-
-}
 NumericalBoard::NumericalBoard():bgf::Board<int>(3,3,0){}
 bool NumericalBoard::is_number_used(int num) const {
 	if (num < 1 || num>9)
@@ -37,55 +19,6 @@ bool NumericalBoard::valid_for_turn(int num) const {
 		return false;
 	return is_odd_turn() ? (num % 2 == 1) : (num % 2 == 0);
 }
-int NumericalBoard::score_line(int a, int b, int c) const {
-	if (a != 0&& b != 0&& c != 0) {
-		return(a + b + c == 15) ? 100 : -10;
-	}
-	int filled = (a != 0, b != 0, c != 0);
-	int sum = a + b + c;
-	if (filled == 2 && sum < 15) {
-		int needed = 15 - sum;
-		if (needed >= 1 && needed <= 9 && !used_nums[needed]) {
-			return 15;
-		}
-	}
-	return 0;
-}
-int NumericalBoard::evaluate_board() const {
-	int total = 0;
-	for (int i = 0;i < 3;++i) {
-		total += score_line(board[i][0], board[i][1], board[i][2]);
-		total += score_line(board[0][i], board[1][i], board[2][i]);
-	}
-		total += score_line(board[0][0], board[1][1], board[2][2]);
-		total += score_line(board[0][2], board[1][1], board[2][0]);
-		return total;
-	}
-	std::optional<bgf::Move<int>> NumericalBoard::choose_smart_move(int symbol)const {
-		std::vector<bgf::Move<int>>moves = get_valid_moves(symbol);
-		if (moves.empty()) return std::nullopt;
-		for (const auto& m : moves) {
-			NumericalBoard copy = *this;
-			if (copy.update_board(m) && copy.is_win(bgf::Player<int>("AI", symbol, bgf::PlayerType::AI))) {
-				return m;
-			}
-		}
-		int best_score = std::numeric_limits<int>::min();
-		std::optional<bgf::Move<int>> best_move = std::nullopt;
-		for (const auto& m : moves) {
-			NumericalBoard copy = *this;
-			if (!copy.update_board(m)) continue;
-			int score = copy.evaluate_board();
-			if (m.get_x() == 1 && m.get_y() == 1) {
-				score += 5;
-			}
-			if (!best_move || score > best_score) {
-				best_score = score;
-				best_move = m;
-			}
-		}
-		return best_move;
-	}
 	bool NumericalBoard::update_board(const bgf::Move<int>& move) {
 		int x = move.get_x();
 		int y = move.get_y();
@@ -150,8 +83,6 @@ int NumericalBoard::evaluate_board() const {
 		auto make_P = [](const std::string& name, int sym, bgf::PlayerType type)->std::shared_ptr <bgf::Player<int>> {
 			if (type == bgf::PlayerType::RANDOM)
 				return std::make_shared<bgf::RandomPlayer<int>>(name, sym);
-			if (type == bgf::PlayerType::AI)
-				return std::make_shared<SmartNumericalAI>(name, sym);
 			return std::make_shared<bgf::Player<int>>(name, sym, type);
 			};
 		return { make_P(n1,1,t1),make_P(n2,2,t2) };
