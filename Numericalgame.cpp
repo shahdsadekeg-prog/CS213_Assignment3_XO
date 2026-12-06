@@ -75,12 +75,27 @@ void NumericalConsoleUI::print_avaliable_numbers(const bgf::Player<int>& player)
     if (first) std::cout << "none";
     std::cout << "\n";
 }
+bgf::PlayerType NumericalConsoleUI::prompt_player_type(const std::string& label) {
+    std::cout << "Choose " << label << " type:\n"
+        << "1. Human\n"
+        << "2. Random Computer\n> ";
+
+    int choice = 1;
+    while (!(std::cin >> choice) || choice < 1 || choice > 2) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Invalid choice. Enter 1 or 2: ";
+    }
+
+    return (choice == 2) ? bgf::PlayerType::RANDOM : bgf::PlayerType::HUMAN;
+}
 std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalConsoleUI::setup_players() {
     std::string n1 = prompt_player_name("player 1(Odd: 1,3,5,7,9)");
     bgf::PlayerType t1 = prompt_player_type("player 1");
 
     std::string n2 = prompt_player_name("player 2(Even: 2,4,6,8)");
     bgf::PlayerType t2 = prompt_player_type("player 2");
+
     auto make_P = [](const std::string& name, int sym, bgf::PlayerType type)->std::shared_ptr <bgf::Player<int>> {
         if (type == bgf::PlayerType::RANDOM)
             return std::make_shared<bgf::RandomPlayer<int>>(name, sym);

@@ -22,6 +22,8 @@ public:
 	std::vector<bgf::Move<int>> get_valid_moves(int symbol) const override;
 };
 class NumericalConsoleUI :public bgf::ConsoleUI<int> {
+protected:
+	bgf::PlayerType prompt_player_type(const std::string& label);
 private:
 	void print_avaliable_numbers(const bgf::Player<int>& player) const;
 public:
