@@ -21,7 +21,7 @@ public:
 	bool is_draw(const bgf::Player<int>& player) const override;
 	std::vector<bgf::Move<int>> get_valid_moves(int symbol) const override;
 };
-class NumericalConsoleUI :public bgf::ConsoleUI<int>{
+class NumericalConsoleUI :public bgf::ConsoleUI<int> {
 private:
 	void print_avaliable_numbers(const bgf::Player<int>& player) const;
 public:

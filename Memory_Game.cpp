@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <iostream>
 #include <limits>
+#include <optional>
 
 using namespace std;
 
@@ -52,15 +53,15 @@ bool MemoryBoard::is_win(const bgf::Player<char>& player) const {
 
 
     for (int i = 0; i < 3; ++i) {
-        if ((board[i][0] == s && board[i][1] == s && board[i][2] == s) ||
-            (board[0][i] == s && board[1][i] == s && board[2][i] == s)) {
+        if ((board[i][0] == s && board[i][1] == s && board[i][2] == s)
+            || (board[0][i] == s && board[1][i] == s && board[2][i] == s)) {
             return true;
         }
     }
 
 
-    return (board[0][0] == s && board[1][1] == s && board[2][2] == s) ||
-        (board[0][2] == s && board[1][1] == s && board[2][0] == s);
+    return (board[0][0] == s && board[1][1] == s && board[2][2] == s)
+        || (board[0][2] == s && board[1][1] == s && board[2][0] == s);
 }
 
 
@@ -139,7 +140,7 @@ bgf::PlayerType MemoryConsoleUI::prompt_player_type(const std::string& label) {
         << "2. Random Computer\n> ";
 
     int choice = 1;
-    while (!(std::cin >> choice) || choice < 1 || choice > 2) {
+    while (!(std::cin >> choice) ||  choice < 1 ||  choice > 2) {
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         std::cout << "Invalid choice. Enter 1 or 2: ";
@@ -160,7 +161,5 @@ std::optional<bgf::Move<char>> MemoryConsoleUI::get_human_move(const bgf::Player
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         std::cout << "Invalid input. Please enter two numbers between 0 and 2: ";
     }
-
-
-    return bgf::Move<char>(x, y, player.get_symbol());
-}
+        return bgf::Move<char>(x, y, player.get_symbol());
+   }

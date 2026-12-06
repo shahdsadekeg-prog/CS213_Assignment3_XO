@@ -24,7 +24,7 @@ public:
     std::vector<std::vector<char>> get_display_matrix() const override;
 };
 
-class MemoryConsoleUI : public bgf::ConsoleUI<char> {
+class MemoryConsoleUI: public bgf::ConsoleUI<char> {
 protected:
     bgf::PlayerType prompt_player_type(const std::string& label);
 
