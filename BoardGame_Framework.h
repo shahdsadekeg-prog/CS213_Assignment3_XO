@@ -29,12 +29,11 @@ namespace bgf {
         DRAW
     };
 
-    /**
-     * @brief Represents a move on the board.
-     * For standard games, only (x, y, symbol) are used (origin is std::nullopt).
-     * For piece-moving games (like 4x4 Tic-Tac-Toe), origin stores (from_x, from_y).
-     */
-    template <typename T>
+    /*@brief Represents a move on the board.
+        * For standard games, only(x, y, symbol) are used(origin is std::nullopt).
+        * For piece - moving games(like 4x4 Tic - Tac - Toe), origin stores(from_x, from_y).
+        */
+        template <typename T>
     class Move {
     protected:
         int x;
@@ -74,10 +73,10 @@ namespace bgf {
         bool has_origin() const { return origin.has_value(); }
     };
 
-    /**
-     * @brief Abstract base class for any game board.
-     */
-    template <typename T>
+    /*
+        *@brief Abstract base class for any game board.
+        */
+        template <typename T>
     class Board {
     protected:
         int rows;
@@ -122,12 +121,10 @@ namespace bgf {
             return x >= 0 && x < rows && y >= 0 && y < columns;
         }
     };
-
-    /**
-     * @brief Base Player class.
-     * Human players let the UI gather their move; Computer/AI players override choose_move().
-     */
-    template <typename T>
+     /*@brief Base Player class.
+        * Human players let the UI gather their move; Computer / AI players override choose_move().
+        */
+        template <typename T>
     class Player {
     protected:
         std::string name;
@@ -155,11 +152,10 @@ namespace bgf {
         }
     };
 
-    /**
-     * @brief Ready-to-use Random Computer Player.
-     * Works automatically for any game whose board implements get_valid_moves().
-     */
-    template <typename T>
+    /*@brief Ready - to - use Random Computer Player.
+        * Works automatically for any game whose board implements get_valid_moves().
+        */
+        template <typename T>
     class RandomPlayer : public Player<T> {
     private:
         std::mt19937 rng{ std::random_device{}() };
@@ -180,10 +176,9 @@ namespace bgf {
         }
     };
 
-    /**
-     * @brief Abstract UI interface (keeps Console I/O separate from game rules so GUIs are easy).
-     */
-    template <typename T>
+    /*@brief Abstract UI interface(keeps Console I / O separate from game rules so GUIs are easy).
+        */
+        template <typename T>
     class UI {
     public:
         virtual ~UI() = default;
@@ -194,10 +189,9 @@ namespace bgf {
         virtual std::optional<Move<T>> get_human_move(const Player<T>& player) = 0;
     };
 
-    /**
-     * @brief Standard Console (Terminal) UI base class.
-     */
-    template <typename T>
+    /*@brief Standard Console(Terminal) UI base class.
+        */
+        template <typename T>
     class ConsoleUI : public UI<T> {
     protected:
         int cell_width;
@@ -213,7 +207,7 @@ namespace bgf {
             std::cout << "Choose " << label << " type:\n"
                 << "1. Human\n"
                 << "2. Random Computer\n"
-                << "3. Smart AI\n> ";
+                << "3. Smart AI\n";
             int choice = 1;
             while (!(std::cin >> choice) || choice < 1 || choice > 3) {
                 std::cin.clear();
@@ -231,7 +225,6 @@ namespace bgf {
         void display_message(const std::string& message) override {
             std::cout << message << "\n";
         }
-
         void display_board_matrix(const std::vector<std::vector<T>>& matrix) const override {
             if (matrix.empty() || matrix[0].empty()) return;
 
