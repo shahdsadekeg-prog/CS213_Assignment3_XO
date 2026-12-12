@@ -3,6 +3,10 @@
 #include <limits>
 #include "Numericalgame.h"
 #include "Memory_Game.h"
+#include "SUS_Game.h"
+#include "FourInARow_Game.h"
+#include "Misère_Game.h"
+
 using namespace std;
 using namespace bgf;
 
@@ -22,7 +26,28 @@ using namespace bgf;
     GameEngine<int> game(board, players, ui);
     game.run();
 }
+ static void play_sus() {
+    auto ui = make_shared<SUSConsoleUI>();
+    auto board = make_shared<SUSBoard>();
+    auto players = ui->setup_players();
+    
 
+    GameEngine<char> game(board, players, ui);
+    game.run();
+}
+ static void play_four_in_a_row() {
+    auto ui = make_shared<FourInARowConsoleUI>();
+    auto board = make_shared<FourInARowBoard>();
+    auto players = ui->setup_players();
+    GameEngine<char> game(board, players, ui);
+    game.run();
+}
+ static void play_misere() {
+	 auto ui = make_shared<MisèreConsoleUI>();
+	 auto board = make_shared<MisèreBoard>();
+	 auto players = ui->setup_players();
+	 GameEngine<char> game(board, players, ui);
+	 game.run();
 
 int main() {
     while (true) {
@@ -31,6 +56,9 @@ int main() {
             << "==============================\n"
             << "1. Numerical Tic-Tac-Toe\n"
             << "2. Memory Tic-Tac-Toe\n"
+            << "3. SUS Tic-Tac-Toe\n"
+			<< "4. Four in a Row\n"
+			<< "5. Misère Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -53,7 +81,15 @@ int main() {
         case 2:
             play_memory();
             break;
-
+		case 3:
+			play_sus();
+			break;
+		case 4:
+			play_four_in_a_row();
+			break;
+		case 5:
+			play_misere();
+			break;
         default:
             cout << "Invalid choice. Try again.\n";
             break;

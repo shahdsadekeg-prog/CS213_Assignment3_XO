@@ -24,6 +24,12 @@
     <ClCompile Include="Memory_Game.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="SUS_Game.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="FourInARow_Game.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BoardGame_Framework.h">
@@ -33,6 +39,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Numericalgame.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="SUS_Game.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="FourInARow_Game.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

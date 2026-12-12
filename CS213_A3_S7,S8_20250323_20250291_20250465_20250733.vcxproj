@@ -140,14 +140,18 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="FourInARow_Game.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Memory_Game.cpp" />
     <ClCompile Include="Numericalgame.cpp" />
+    <ClCompile Include="SUS_Game.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BoardGame_Framework.h" />
+    <ClInclude Include="FourInARow_Game.h" />
     <ClInclude Include="Memory_Game.h" />
     <ClInclude Include="Numericalgame.h" />
+    <ClInclude Include="SUS_Game.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
