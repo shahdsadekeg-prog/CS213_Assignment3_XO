@@ -1,4 +1,4 @@
-#include "Numericalgame.h"
+#include "Numerical_Game.h"
 #include<iostream>
 #include<limits>
 #include <optional>
