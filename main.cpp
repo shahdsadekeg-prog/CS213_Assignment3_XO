@@ -1,7 +1,7 @@
 ﻿#include "BoardGame_Framework.h"
 #include <iostream>
 #include <limits>
-#include "Numericalgame.h"
+#include "Numerical_Game.h"
 #include "Memory_Game.h"
 using namespace std;
 using namespace bgf;
