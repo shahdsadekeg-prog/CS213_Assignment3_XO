@@ -141,6 +141,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Diamond_Game.cpp" />
+    <ClCompile Include="FiveByFive_Game.cpp" />
     <ClCompile Include="FourInARow_Game.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Memory_Game.cpp" />
@@ -151,6 +152,7 @@
   <ItemGroup>
     <ClInclude Include="BoardGame_Framework.h" />
     <ClInclude Include="Diamond_Game.h" />
+    <ClInclude Include="FiveByFive_Game.h" />
     <ClInclude Include="FourInARow_Game.h" />
     <ClInclude Include="Memory_Game.h" />
     <ClInclude Include="Misere_Game.h" />
