@@ -6,6 +6,7 @@
 #include "SUS_Game.h"
 #include "FourInARow_Game.h"
 #include "Misere_Game.h"
+#include "FiveByFive_Game.h"
 
 using namespace std;
 using namespace bgf;
@@ -49,6 +50,14 @@ using namespace bgf;
      GameEngine<char> game(board, players, ui);
      game.run();
  }
+ void play_five_by_five() {
+     auto ui = std::make_shared<FiveByFiveConsoleUI>();
+     auto board = std::make_shared<FiveByFiveBoard>();
+     auto players = ui->setup_players();
+
+     bgf::GameEngine<char> game(board, players, ui);
+     game.run();
+ }
 int main() {
     while (true) {
         cout << "\n==============================\n"
@@ -59,6 +68,7 @@ int main() {
             << "3. SUS Tic-Tac-Toe\n"
 			<< "4. Four in a Row\n"
 			<< "5. Misere Tic-Tac-Toe\n"
+            << "6. Five by Five\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
