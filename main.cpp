@@ -5,7 +5,7 @@
 #include "Memory_Game.h"
 #include "SUS_Game.h"
 #include "FourInARow_Game.h"
-#include "Misère_Game.h"
+#include "Misere_Game.h"
 
 using namespace std;
 using namespace bgf;
@@ -43,12 +43,12 @@ using namespace bgf;
     game.run();
 }
  static void play_misere() {
-	 auto ui = make_shared<MisèreConsoleUI>();
-	 auto board = make_shared<MisèreBoard>();
-	 auto players = ui->setup_players();
-	 GameEngine<char> game(board, players, ui);
-	 game.run();
-
+     auto ui = make_shared<MisereConsoleUI>();
+     auto board = make_shared<MisereBoard>();
+     auto players = ui->setup_players();
+     GameEngine<char> game(board, players, ui);
+     game.run();
+ }
 int main() {
     while (true) {
         cout << "\n==============================\n"
@@ -58,7 +58,7 @@ int main() {
             << "2. Memory Tic-Tac-Toe\n"
             << "3. SUS Tic-Tac-Toe\n"
 			<< "4. Four in a Row\n"
-			<< "5. Misère Tic-Tac-Toe\n"
+			<< "5. Misere Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 

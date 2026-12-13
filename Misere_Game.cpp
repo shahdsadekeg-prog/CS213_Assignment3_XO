@@ -1,10 +1,10 @@
-#include "Misère_Game.h"
+#include "Misere_Game.h"
 #include <algorithm>
 #include<iostream>
 #include<limits>
 #include<utility>
 
-bool MisèreBoard::has_three(char sym) const {
+bool MisereBoard::has_three(char sym) const {
 	for (int i = 0; i < 3; ++i)
 	{
 		if (board[i][0] == sym && board[i][1] == sym && board[i][2] == sym) return true;
@@ -12,41 +12,41 @@ bool MisèreBoard::has_three(char sym) const {
 	}
 	return (board[0][0] == sym && board[1][1] == sym && board[2][2] == sym) || (board[0][2] == sym && board[1][1] == sym && board[2][0] == sym);
 }
-bool MisèreBoard::update_board(const bgf::Move<char>& move) {
+bool MisereBoard::update_board(const bgf::Move<char>& move) {
 	int x = move.get_x(), y = move.get_y();
 	if (!in_bounds(x, y) || board[x][y] != '.') return false;
 	board[x][y] = move.get_symbol();
 	++n_moves;
 	return true;
 }
-bool MisèreBoard::undo_move(const bgf::Move<char>& move) {
+bool MisereBoard::undo_move(const bgf::Move<char>& move) {
 	int x = move.get_x(), y = move.get_y();
-	if (!in_bounds(x, y) || board[x][y] != '.') return false;
+	if (!in_bounds(x, y) || board[x][y] == '.') return false;
 	board[x][y] = '.';
 	--n_moves;
 	return true;
 }
-bool MisèreBoard::is_lose(const bgf::Player<char>& player) const {
+bool MisereBoard::is_lose(const bgf::Player<char>& player) const {
 	return has_three(player.get_symbol());
 }
-bool MisèreBoard::is_win(const bgf::Player<char>& player) const {
+bool MisereBoard::is_win(const bgf::Player<char>& player) const {
 	char me = player.get_symbol(), opp = (me == 'x') ? 'o' : 'x';
 	return !has_three(me) && has_three(opp);
 }
-bool MisèreBoard::is_draw(const bgf::Player<char>& player) const {
+bool MisereBoard::is_draw(const bgf::Player<char>& player) const {
 	return n_moves >= 9 && !is_win(player) && !is_lose(player);
 }
-std::unique_ptr<bgf::Board<char>> MisèreBoard::clone() const {
-	return std::make_unique< MisèreBoard>(*this);
+std::unique_ptr<bgf::Board<char>> MisereBoard::clone() const {
+	return std::make_unique< MisereBoard>(*this);
 }
-std::vector<bgf::Move<char>> MisèreBoard::get_valid_moves(char symbol) const {
+std::vector<bgf::Move<char>> MisereBoard::get_valid_moves(char symbol) const {
 	std::vector<bgf::Move<char>> moves;
 	for (int r = 0;r < 3;++r)
 		for (int c = 0;c < 3;++c)
 			if (board[r][c] == '.') moves.emplace_back(r, c, symbol);
 	return moves;
 }
-std::array<std::shared_ptr<bgf::Player<char>>, 2>MisèreConsoleUI::setup_players() {
+std::array<std::shared_ptr<bgf::Player<char>>, 2>MisereConsoleUI::setup_players() {
 	std::array<std::shared_ptr<bgf::Player<char>>, 2>players;
 	char syms[2] = { 'x','o' };
 	for (int i = 0;i < 2;++i) {
@@ -56,13 +56,13 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2>MisèreConsoleUI::setup_players
 		if (type == bgf::PlayerType::RANDOM)
 			players[i] = std::make_shared<bgf::RandomPlayer<char>>(name, syms[i]);
 		else if (type == bgf::PlayerType::AI)
-			players[i] = std::make_shared<MisèreMinimaxPlayer>(name, syms[i]);
+			players[i] = std::make_shared<MisereMinimaxPlayer>(name, syms[i]);
 		else
 			players[i] = std::make_shared<bgf::Player<char>>(name, syms[i], bgf::PlayerType::HUMAN);
 	}
 	return players;
 }
-std::optional<bgf::Move<char>>MisèreConsoleUI::get_human_move(const bgf::Player<char>& player) {
+std::optional<bgf::Move<char>>MisereConsoleUI::get_human_move(const bgf::Player<char>& player) {
 	int r, c;
 	std::cout << player.get_name() << "(" << player.get_symbol() << ")row col (0-2):";
 	if (!(std::cin >> r >> c)){
@@ -72,7 +72,7 @@ std::optional<bgf::Move<char>>MisèreConsoleUI::get_human_move(const bgf::Player
 	}
 	return bgf::Move<char>(r, c, player.get_symbol());
 }
-int MisèreMinimaxPlayer::minimax(MisèreBoard& board, bool is_max, int depth) {
+int MisereMinimaxPlayer::minimax(MisereBoard& board, bool is_max, int depth) {
 	char opp = (symbol == 'x') ? 'o' : 'x';
 	bgf::Player<char>p_me("me", symbol, bgf::PlayerType::AI);
 	bgf::Player<char>p_opp("opp", opp, bgf::PlayerType::AI);
@@ -89,9 +89,9 @@ int MisèreMinimaxPlayer::minimax(MisèreBoard& board, bool is_max, int depth) {
 	}
 	return best;
 }
-std::optional<bgf::Move<char>> MisèreMinimaxPlayer::choose_move() {
+std::optional<bgf::Move<char>> MisereMinimaxPlayer::choose_move() {
 	auto copy = get_board_ptr()->clone();
-	auto* sim = dynamic_cast<MisèreBoard*>(copy.get());
+	auto* sim = dynamic_cast<MisereBoard*>(copy.get());
 	if (!sim) return std::nullopt;
 
 	auto moves = sim->get_valid_moves(symbol);

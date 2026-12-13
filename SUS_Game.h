@@ -30,3 +30,11 @@ public:
 	std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
 	std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
 };
+class SUSAIPlayer : public bgf::Player<char> {
+private:
+	int minimax(SUSBoard& board, bool is_max, int depth);
+public:
+	SUSAIPlayer(std::string name, char symbol)
+		: bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {}
+	std::optional<bgf::Move<char>> choose_move() override;
+};

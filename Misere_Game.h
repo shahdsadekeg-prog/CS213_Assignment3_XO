@@ -6,12 +6,12 @@
 #include<string>
 #include<vector>
 
-class MisèreBoard :public bgf::Board<char> {
+class MisereBoard :public bgf::Board<char> {
 private:
 	bool has_three(char sym) const;
 
 public:
-	MisèreBoard():bgf::Board<char>(3,3,'.'){}
+	MisereBoard():bgf::Board<char>(3,3,'.'){}
 	bool update_board(const bgf::Move<char>& move) override;
 	bool undo_move(const bgf::Move<char>& move)override;
 	bool is_win(const bgf::Player<char>& player) const override;
@@ -20,16 +20,16 @@ public:
 	std::unique_ptr<bgf::Board<char>> clone() const override;
 	std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
-class MisèreConsoleUI : public bgf::ConsoleUI<char> {
+class MisereConsoleUI : public bgf::ConsoleUI<char> {
 public:
-	MisèreConsoleUI():bgf::ConsoleUI<char>(3){}
+	MisereConsoleUI():bgf::ConsoleUI<char>(3){}
 	std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players()override;
 	std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
 };
-class MisèreMinimaxPlayer : public bgf::Player<char> {
+class MisereMinimaxPlayer : public bgf::Player<char> {
 private:
-	int minimax(MisèreBoard& board, bool is_max, int depth);
+	int minimax(MisereBoard& board, bool is_max, int depth);
 public:
-	MisèreMinimaxPlayer(std::string name,char symbol): bgf::Player<char>(std::move(name),symbol,bgf::PlayerType::AI){}
+	MisereMinimaxPlayer	(std::string name,char symbol): bgf::Player<char>(std::move(name),symbol,bgf::PlayerType::AI){}
 	std::optional<bgf::Move<char>> choose_move() override;
 };
