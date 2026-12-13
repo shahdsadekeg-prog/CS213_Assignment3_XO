@@ -11,7 +11,7 @@ private:
 	bool has_three(char sym) const;
 
 public:
-	MisereBoard():bgf::Board<char>(3,3,'.'){}
+	MisereBoard();
 	bool update_board(const bgf::Move<char>& move) override;
 	bool undo_move(const bgf::Move<char>& move)override;
 	bool is_win(const bgf::Player<char>& player) const override;

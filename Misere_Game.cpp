@@ -4,6 +4,7 @@
 #include<limits>
 #include<utility>
 
+MisereBoard::MisereBoard():bgf::Board<char>(3,3,'.'){}
 bool MisereBoard::has_three(char sym) const {
 	for (int i = 0; i < 3; ++i)
 	{
