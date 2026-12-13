@@ -13,7 +13,7 @@ private:
 		int dir;
 		std::vector<std::pair<int,int>> cells;
 	};
-	bool is_dimand(int x, int y) const;
+	bool is_diamond(int x, int y) const;
 	std::vector<LineSegment> get_lines(char sym, int len) const;
 public:
 	DiamondBoard();
