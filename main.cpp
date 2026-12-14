@@ -1,4 +1,4 @@
-﻿#include "BoardGame_Framework.h"
+﻿/*#include "BoardGame_Framework.h"
 #include <iostream>
 #include <limits>
 #include "Numerical_Game.h"
@@ -7,6 +7,7 @@
 #include "FourInARow_Game.h"
 #include "Misere_Game.h"
 #include "FiveByFive_Game.h"
+#include "Word_Game.h"
 
 using namespace std;
 using namespace bgf;
@@ -58,6 +59,14 @@ using namespace bgf;
      bgf::GameEngine<char> game(board, players, ui);
      game.run();
  }
+ static void play_word() {
+     auto ui = make_shared<WordConsoleUI>();
+     auto board = make_shared<WordBoard>();
+     auto players = ui->setup_players();
+
+     GameEngine<char> game(board, players, ui);
+     game.run();
+ }
 int main() {
     while (true) {
         cout << "\n==============================\n"
@@ -69,6 +78,7 @@ int main() {
 			<< "4. Four in a Row\n"
 			<< "5. Misere Tic-Tac-Toe\n"
             << "6. Five by Five\n"
+            << "7. Word Tic-Tac-Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -100,10 +110,17 @@ int main() {
 		case 5:
 			play_misere();
 			break;
+        case 6:
+            play_five_by_five();
+            break;
+        case 7:
+            play_word();
+            break;
         default:
             cout << "Invalid choice. Try again.\n";
             break;
         }
+
     }
-    return 0;
-}
+   return 0;
+}*/
