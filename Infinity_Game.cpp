@@ -53,3 +53,47 @@ std::vector<bgf::Move<char>>InfinityBoard::get_valid_moves(char symbol) const {
 	return moves;
 }
 
+InfinitySmartAI::InfinitySmartAI(const std::string& name, char symbol)
+    : bgf::Player<char>(name, symbol, bgf::PlayerType::AI) {
+}
+
+std::optional<bgf::Move<char>> InfinitySmartAI::choose_move() {
+    const auto* board = this->get_board_ptr();
+    if (!board) return std::nullopt;
+
+    char mySym = this->get_symbol();
+    char oppSym = (mySym == 'X') ? 'O' : 'X';
+    auto validMoves = board->get_valid_moves(mySym);
+
+    if (validMoves.empty()) {
+        return std::nullopt;
+    }
+
+    const auto* infBoard = dynamic_cast<const InfinityBoard*>(board);
+
+    auto testWin = [&](const bgf::Move<char>& m, char sym) -> bool {
+        if (!infBoard) return false;
+        InfinityBoard copyBoard(*infBoard);
+        bgf::Move<char> simMove(m.get_x(), m.get_y(), sym);
+        if (!copyBoard.update_board(simMove)) return false;
+        bgf::Player<char> dummy("tmp", sym, bgf::PlayerType::HUMAN);
+        return copyBoard.is_win(dummy);
+        };
+
+    for (const auto& m : validMoves) {
+        if (testWin(m, mySym)) return m;
+    }
+    for (const auto& m : validMoves) {
+        if (testWin(m, oppSym)) return m;
+    }
+    for (const auto& m : validMoves) {
+        if (m.get_x() == 1 && m.get_y() == 1) return m;
+    }
+    for (const auto& m : validMoves) {
+        if ((m.get_x() == 0 || m.get_x() == 2) && (m.get_y() == 0 || m.get_y() == 2)) {
+            return m;
+        }
+    }
+
+    return validMoves.front();
+}

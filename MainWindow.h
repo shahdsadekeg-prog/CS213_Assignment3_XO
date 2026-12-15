@@ -33,6 +33,7 @@
 #include "Numerical_Game.h"
 #include "SUS_Game.h"
 #include "Word_Game.h"
+#include "Infinity_Game.h"
 
 enum class GameId {
     NUMERICAL = 0,

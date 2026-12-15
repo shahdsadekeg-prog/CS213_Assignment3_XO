@@ -170,9 +170,9 @@ void MainWindow::initGamesCatalog() {
           false, false },
 
         { GameId::GAME_11_INFINITY, "Infinity", "INFINITY TIC-TAC-TOE",
-          "Coming Soon • Team Game 11",
-          "Only 3 marks per player stay on the board; the oldest mark vanishes on the 4th move.",
-          false, false }
+          "3x3 Grid • Oldest mark vanishes after 6 moves",
+          "Only 6 marks stay on the board; from the 7th move onward, the oldest mark vanishes!",
+          true, true } 
     };
 }
 
@@ -796,6 +796,7 @@ void MainWindow::startGame(GameId id) {
                 if (id == GameId::WORD)         return std::make_shared<WordSmartAI>(name, sym);
                 if (id == GameId::DIAMOND)      return std::make_shared<DiamondSmartPlayer>(name, sym);
                 if (id == GameId::MISERE)       return std::make_shared<MisereMinimaxPlayer>(name, sym);
+                if (id == GameId::GAME_11_INFINITY)   return std::make_shared<InfinitySmartAI>(name, sym);
                 if (id == GameId::SUS)          return std::make_shared<bgf::RandomPlayer<char>>(name, sym);
             }
             return std::make_shared<bgf::Player<char>>(name, sym, bgf::PlayerType::HUMAN);
@@ -808,6 +809,7 @@ void MainWindow::startGame(GameId id) {
         else if (id == GameId::SUS)           charBoard = std::make_shared<SUSBoard>();
         else if (id == GameId::FOUR_IN_A_ROW) charBoard = std::make_shared<FourInARowBoard>();
         else if (id == GameId::MISERE)        charBoard = std::make_shared<MisereBoard>();
+        else if (id == GameId::GAME_11_INFINITY) charBoard = std::make_shared<InfinityBoard>();
         else if (id == GameId::FIVE_BY_FIVE)  charBoard = std::make_shared<FiveByFiveBoard>();
         else if (id == GameId::WORD)          charBoard = std::make_shared<WordBoard>();
         else if (id == GameId::DIAMOND)       charBoard = std::make_shared<DiamondBoard>();
