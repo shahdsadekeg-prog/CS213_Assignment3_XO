@@ -172,6 +172,7 @@
   <ItemGroup>
     <ClCompile Include="Diamond_Game.cpp" />
     <ClCompile Include="FiveByFive_Game.cpp" />
+    <ClCompile Include="FourByFourGame.cpp" />
     <ClCompile Include="FourInARow_Game.cpp" />
     <ClCompile Include="Infinity_Game.cpp" />
     <ClCompile Include="main.cpp" />
@@ -181,6 +182,7 @@
     <ClCompile Include="Misere_Game.cpp" />
     <ClCompile Include="moc_MainWindow.cpp" />
     <ClCompile Include="Numerical_Game.cpp" />
+    <ClCompile Include="PyramidGame.cpp" />
     <ClCompile Include="SUS_Game.cpp" />
     <ClCompile Include="Word_Game.cpp" />
   </ItemGroup>
@@ -188,12 +190,14 @@
     <ClInclude Include="BoardGame_Framework.h" />
     <ClInclude Include="Diamond_Game.h" />
     <ClInclude Include="FiveByFive_Game.h" />
+    <ClInclude Include="FourByFourGame.h" />
     <ClInclude Include="FourInARow_Game.h" />
     <QtMoc Include="MainWindow.h" />
     <ClInclude Include="Infinity_Game.h" />
     <ClInclude Include="Memory_Game.h" />
     <ClInclude Include="Misere_Game.h" />
     <ClInclude Include="Numerical_Game.h" />
+    <ClInclude Include="PyramidGame.h" />
     <ClInclude Include="SUS_Game.h" />
     <ClInclude Include="Word_Game.h" />
   </ItemGroup>

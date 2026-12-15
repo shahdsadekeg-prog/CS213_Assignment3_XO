@@ -19,6 +19,8 @@
 #include <QFrame>
 #include <QEvent>
 #include <QPainter>
+#include <QStackedWidget>
+#include <QScrollArea>
 #include <memory>
 #include <vector>
 #include <string>
@@ -34,6 +36,8 @@
 #include "SUS_Game.h"
 #include "Word_Game.h"
 #include "Infinity_Game.h"
+#include "FourByFourGame.h"
+#include "PyramidGame.h"
 
 enum class GameId {
     NUMERICAL = 0,
@@ -44,7 +48,7 @@ enum class GameId {
     FIVE_BY_FIVE,
     WORD,
     DIAMOND,
-    GAME_9_OBSTACLES,
+    FOUR_BY_FOUR,
     GAME_10_PYRAMID,
     GAME_11_INFINITY
 };
@@ -141,6 +145,7 @@ private:
     void spawnConfettiBurst();
     void playVictoryFanfareSynthesized();
     void drawVictoryOverlay(QPainter& p);
+    void playButtonClickSound();
 
     bool isNumericalMode() const { return currentGameId == GameId::NUMERICAL; }
     bool isGameOver() const;
@@ -178,6 +183,11 @@ private:
     QGridLayout* boardGridLayout = nullptr;
     std::vector<std::vector<GameCellWidget*>> cellWidgets;
 
+    QStackedWidget* centralStack = nullptr;
+    QWidget* startScreenPage = nullptr;
+    QWidget* arenaPage = nullptr;
+    bool hasSelectedGameYet = false;
+
     QWidget* auxBarContainer = nullptr;
     QGridLayout* auxBarGrid = nullptr;
     QButtonGroup* auxButtonGroup = nullptr;
@@ -205,5 +215,8 @@ private:
     bool showConfettiCanvas = false;
     bool soundEnabled = true;
     bool matchStarted = false;
+    bool hasSelectedOrigin = false;
+    int selectedFromRow = -1;
+    int selectedFromCol = -1;
     std::mt19937 rng{ std::random_device{}() };
 };

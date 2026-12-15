@@ -114,7 +114,9 @@ MainWindow::MainWindow(QWidget* parent)
     initGamesCatalog();
     setupUi();
     applyPaletteStyleSheet();
-    startGame(GameId::FIVE_BY_FIVE);
+    if (centralStack && startScreenPage) {
+        centralStack->setCurrentWidget(startScreenPage);
+    }
 }
 
 void MainWindow::initGamesCatalog() {
@@ -159,15 +161,15 @@ void MainWindow::initGamesCatalog() {
           "Play inside the diamond cells. Win by forming both a line of 3 and a line of 4 in different directions.",
           true, true },
 
-        { GameId::GAME_9_OBSTACLES, "Obstacles", "OBSTACLES TIC-TAC-TOE",
-          "Coming Soon • Team Game 9",
-          "This game module is being integrated into the launcher.",
-          false, false },
+        { GameId::FOUR_BY_FOUR, "4x4 Move", "FOUR BY FOUR TIC-TAC-TOE",
+          "4x4 Grid • Slide pieces 1 step",
+          "Click one of your pieces, then click an adjacent empty cell (up/down/left/right).\nFirst to get 3-in-a-row wins!",
+          true, true },
 
         { GameId::GAME_10_PYRAMID, "Pyramid", "PYRAMID TIC-TAC-TOE",
-          "Coming Soon • Team Game 10",
-          "This game module is being integrated into the launcher.",
-          false, false },
+          "3x5 Pyramid Grid • 3-in-a-row wins",
+          "Place marks inside the 9 pyramid cells.\nFirst to align 3 marks horizontally, vertically, or diagonally wins!",
+          true, true },
 
         { GameId::GAME_11_INFINITY, "Infinity", "INFINITY TIC-TAC-TOE",
           "3x3 Grid • Oldest mark vanishes after 6 moves",
@@ -175,69 +177,101 @@ void MainWindow::initGamesCatalog() {
           true, true } 
     };
 }
-
 QIcon MainWindow::buildGameIcon(GameId id) const {
-    QPixmap pm(36, 36);
+    const int sz = 64;
+    QPixmap pm(sz, sz);
     pm.fill(Qt::transparent);
+
     QPainter p(&pm);
     p.setRenderHint(QPainter::Antialiasing, true);
 
-    QPen pen(QColor("#FFC857"), 2.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
-    p.setPen(pen);
+    // هالة سينمائية ناعمة خلف الأيقونة
+    QRadialGradient aura(32.0, 32.0, 30.0);
+    aura.setColorAt(0.0, QColor(255, 200, 87, 55));
+    aura.setColorAt(0.65, QColor(31, 167, 166, 28));
+    aura.setColorAt(1.0, QColor(13, 59, 102, 0));
+    p.setBrush(aura);
+    p.setPen(Qt::NoPen);
+    p.drawEllipse(QRectF(2.0, 2.0, 60.0, 60.0));
 
-    if (id == GameId::FIVE_BY_FIVE || id == GameId::GAME_9_OBSTACLES) {
-        for (int i = 0; i <= 3; ++i) {
-            int pos = 7 + i * 7;
-            p.drawLine(pos, 7, pos, 28);
-            p.drawLine(7, pos, 28, pos);
+    // إطار سينمائي خفيف
+    QLinearGradient frameGrad(8.0, 8.0, 56.0, 56.0);
+    frameGrad.setColorAt(0.0, QColor("#FFC857"));
+    frameGrad.setColorAt(1.0, QColor("#FF8A5B"));
+
+    QPen pen(frameGrad, 3.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+    p.setPen(pen);
+    p.setBrush(QColor(13, 59, 102, 130));
+    p.drawRoundedRect(QRectF(7.0, 7.0, 50.0, 50.0), 14.0, 14.0);
+
+    QPen glyphPen(QColor("#FFC857"), 3.2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+    p.setPen(glyphPen);
+    p.setBrush(Qt::NoBrush);
+
+    if (id == GameId::FOUR_BY_FOUR) {
+        for (int i = 0; i <= 4; ++i) {
+            qreal pos = 14.0 + i * 9.0;
+            p.drawLine(QPointF(pos, 14.0), QPointF(pos, 50.0));
+            p.drawLine(QPointF(14.0, pos), QPointF(50.0, pos));
         }
     }
+    else if (id == GameId::GAME_10_PYRAMID) {
+        QPolygonF tri;
+        tri << QPointF(32.0, 14.0) << QPointF(51.0, 48.0) << QPointF(13.0, 48.0);
+        p.setBrush(QColor(255, 200, 87, 35));
+        p.drawPolygon(tri);
+    }
     else if (id == GameId::FOUR_IN_A_ROW) {
-        p.drawRoundedRect(6, 7, 24, 22, 3, 3);
+        p.drawRoundedRect(QRectF(13.0, 15.0, 38.0, 34.0), 6.0, 6.0);
+        p.setBrush(QColor("#FF8A5B"));
+        p.setPen(Qt::NoPen);
         for (int r = 0; r < 3; ++r) {
             for (int c = 0; c < 3; ++c) {
-                p.drawEllipse(10 + c * 6, 11 + r * 6, 3, 3);
+                p.drawEllipse(QPointF(21.0 + c * 11.0, 22.0 + r * 9.5), 3.4, 3.4);
             }
         }
     }
     else if (id == GameId::MEMORY) {
         QFont f = p.font();
         f.setBold(true);
-        f.setPointSize(14);
+        f.setPointSize(24);
         p.setFont(f);
+        p.setPen(QColor("#FFC857"));
         p.drawText(pm.rect(), Qt::AlignCenter, "?");
     }
     else if (id == GameId::WORD) {
-        p.drawRoundedRect(7, 7, 22, 22, 4, 4);
         QFont f = p.font();
         f.setBold(true);
-        f.setPointSize(11);
+        f.setPointSize(20);
         p.setFont(f);
+        p.setPen(QColor("#FFC857"));
         p.drawText(pm.rect(), Qt::AlignCenter, "W");
     }
     else if (id == GameId::NUMERICAL) {
         QFont f = p.font();
         f.setBold(true);
-        f.setPointSize(8);
+        f.setPointSize(16);
         p.setFont(f);
+        p.setPen(QColor("#FFC857"));
         p.drawText(pm.rect(), Qt::AlignCenter, "15");
     }
-    else if (id == GameId::DIAMOND || id == GameId::GAME_10_PYRAMID) {
-        QPolygonF poly;
-        poly << QPointF(18, 6) << QPointF(30, 18) << QPointF(18, 30) << QPointF(6, 18);
-        p.drawPolygon(poly);
-    }
     else if (id == GameId::GAME_11_INFINITY) {
-        p.drawEllipse(QPointF(12, 18), 6, 5);
-        p.drawEllipse(QPointF(24, 18), 6, 5);
+        p.setPen(QPen(QColor("#FFC857"), 3.4, Qt::SolidLine, Qt::RoundCap));
+        p.drawEllipse(QPointF(23.5, 32.0), 9.5, 7.5);
+        p.drawEllipse(QPointF(40.5, 32.0), 9.5, 7.5);
     }
     else {
-        p.drawLine(8, 9, 16, 17);
-        p.drawLine(16, 9, 8, 17);
-        p.drawEllipse(QRectF(20, 9, 8, 8));
-        p.drawEllipse(QRectF(8, 20, 8, 8));
-        p.drawLine(20, 20, 28, 28);
-        p.drawLine(28, 20, 20, 28);
+        p.setPen(QPen(QColor("#E75480"), 3.2, Qt::SolidLine, Qt::RoundCap));
+        p.drawLine(QPointF(16.0, 17.0), QPointF(28.0, 29.0));
+        p.drawLine(QPointF(28.0, 17.0), QPointF(16.0, 29.0));
+
+        p.setPen(QPen(QColor("#8B7FD6"), 3.2));
+        p.drawEllipse(QRectF(36.0, 17.0, 12.0, 12.0));
+        p.drawEllipse(QRectF(16.0, 35.0, 12.0, 12.0));
+
+        p.setPen(QPen(QColor("#FFC857"), 3.2, Qt::SolidLine, Qt::RoundCap));
+        p.drawLine(QPointF(36.0, 35.0), QPointF(48.0, 47.0));
+        p.drawLine(QPointF(48.0, 35.0), QPointF(36.0, 47.0));
     }
 
     return QIcon(pm);
@@ -255,8 +289,101 @@ void MainWindow::setupUi() {
     rootLayout->setContentsMargins(22, 16, 22, 22);
     rootLayout->setSpacing(16);
 
+    centralStack = new QStackedWidget(central);
+    rootLayout->addWidget(centralStack, 1);
+
+    // ==================== 0. شاشة البداية الكبيرة بكل الألعاب ====================
+    startScreenPage = new QWidget(centralStack);
+    startScreenPage->setObjectName("StartScreenPage");
+    auto* startOuterLayout = new QVBoxLayout(startScreenPage);
+    startOuterLayout->setContentsMargins(12, 12, 12, 12);
+    startOuterLayout->setSpacing(18);
+
+    auto* startHeaderCard = new QFrame(startScreenPage);
+    startHeaderCard->setObjectName("PanelCard");
+    auto* startHeaderLayout = new QVBoxLayout(startHeaderCard);
+    startHeaderLayout->setContentsMargins(24, 18, 24, 18);
+    startHeaderLayout->setSpacing(6);
+
+    auto* welcomeTitle = new QLabel("FCAI BOARD GAMES ARENA", startHeaderCard);
+    welcomeTitle->setObjectName("GameTitle");
+    welcomeTitle->setAlignment(Qt::AlignCenter);
+
+    auto* welcomeSub = new QLabel("Choose a game to enter the arena", startHeaderCard);
+    welcomeSub->setObjectName("GameSubtitle");
+    welcomeSub->setAlignment(Qt::AlignCenter);
+
+    startHeaderLayout->addWidget(welcomeTitle);
+    startHeaderLayout->addWidget(welcomeSub);
+    startOuterLayout->addWidget(startHeaderCard);
+
+    auto* startGridCard = new QFrame(startScreenPage);
+    startGridCard->setObjectName("PanelCard");
+    auto* startGridCardLayout = new QVBoxLayout(startGridCard);
+    startGridCardLayout->setContentsMargins(24, 24, 24, 24);
+
+    auto* startGamesGrid = new QGridLayout();
+    startGamesGrid->setSpacing(18);
+
+    const int colsCount = 4;
+    const int totalGames = static_cast<int>(gamesCatalog.size());
+    const int fullRowsEnd = (totalGames / colsCount) * colsCount; // أول 8 كروت (صفين × 4)
+
+    auto createGameCardButton = [this](int idx) -> QPushButton* {
+        const auto& g = gamesCatalog[idx];
+        auto* cardBtn = new QPushButton(startScreenPage);
+        cardBtn->setObjectName("StartGameCardBtn");
+        cardBtn->setIcon(buildGameIcon(g.id));
+        cardBtn->setIconSize(QSize(64, 64));
+        cardBtn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+        cardBtn->setMinimumHeight(132);
+        cardBtn->setCursor(Qt::PointingHandCursor);
+
+        QString titleText = g.shortName;
+        titleText.replace('\n', ' ');
+        if (!g.isImplemented) {
+            titleText += "\n(Coming Soon)";
+        }
+        cardBtn->setText("   " + titleText);
+
+        connect(cardBtn, &QPushButton::clicked, this, [this, idx]() {
+            playButtonClickSound();
+            onGameSelected(idx);
+            if (gamesCatalog[idx].isImplemented && centralStack && arenaPage) {
+                centralStack->setCurrentWidget(arenaPage);
+            }
+            });
+        return cardBtn;
+        };
+
+    for (int i = 0; i < fullRowsEnd; ++i) {
+        startGamesGrid->addWidget(createGameCardButton(i), i / colsCount, i % colsCount);
+    }
+
+    if (fullRowsEnd < totalGames) {
+        auto* lastRowLayout = new QHBoxLayout();
+        lastRowLayout->setSpacing(18);
+        lastRowLayout->addStretch(1);
+        for (int i = fullRowsEnd; i < totalGames; ++i) {
+            QPushButton* b = createGameCardButton(i);
+            b->setMinimumWidth(260);
+            lastRowLayout->addWidget(b, 1);
+        }
+        lastRowLayout->addStretch(1);
+        startGamesGrid->addLayout(lastRowLayout, fullRowsEnd / colsCount, 0, 1, colsCount);
+    }
+
+    startGridCardLayout->addLayout(startGamesGrid);
+    startOuterLayout->addWidget(startGridCard, 1);
+
+    // ==================== صفحة اللعب الحالية ====================
+    arenaPage = new QWidget(centralStack);
+    auto* arenaLayout = new QVBoxLayout(arenaPage);
+    arenaLayout->setContentsMargins(0, 0, 0, 0);
+    arenaLayout->setSpacing(16);
+
     // ==================== 1. شريط الألعاب العلوي المنسدل ====================
-    topDrawer = new QWidget(this);
+    topDrawer = new QWidget(arenaPage);
     topDrawer->setObjectName("TopDrawer");
     topDrawer->setMaximumHeight(0);
 
@@ -280,6 +407,7 @@ void MainWindow::setupUi() {
             btn->setToolTip("Coming soon");
         }
         connect(btn, &QPushButton::clicked, this, [this, i]() {
+            playButtonClickSound();
             onGameSelected(i);
             });
         gameSelectorButtons.push_back(btn);
@@ -290,15 +418,15 @@ void MainWindow::setupUi() {
     drawerAnim->setDuration(260);
     drawerAnim->setEasingCurve(QEasingCurve::OutCubic);
 
-    rootLayout->addWidget(topDrawer);
+    arenaLayout->addWidget(topDrawer);
 
     // ==================== 2. منطقة اللعب الرئيسية (3 أعمدة) ====================
     auto* mainColumnsLayout = new QHBoxLayout();
     mainColumnsLayout->setSpacing(20);
-    rootLayout->addLayout(mainColumnsLayout, 1);
+    arenaLayout->addLayout(mainColumnsLayout, 1);
 
     // ---------- العمود الأيسر ----------
-    auto* leftCard = new QFrame(this);
+    auto* leftCard = new QFrame(arenaPage);
     leftCard->setObjectName("PanelCard");
     leftCard->setFixedWidth(330);
     auto* leftLayout = new QVBoxLayout(leftCard);
@@ -330,14 +458,12 @@ void MainWindow::setupUi() {
     turnLayout->addWidget(turnDot, 0, Qt::AlignTop);
     turnLayout->addWidget(turnStatusLabel, 1);
 
-    // إدخال أسماء اللاعبين ونوع كل لاعب
     auto* modesBox = new QFrame(leftCard);
     modesBox->setObjectName("StatsBox");
     auto* modesLayout = new QVBoxLayout(modesBox);
     modesLayout->setContentsMargins(14, 12, 14, 12);
     modesLayout->setSpacing(10);
 
-    // اللاعب الأول
     auto* p1Header = new QLabel("PLAYER 1 SETTINGS", modesBox);
     p1Header->setObjectName("StatRowHighlight");
     modesLayout->addWidget(p1Header);
@@ -354,7 +480,6 @@ void MainWindow::setupUi() {
     p1Row->addWidget(p1TypeCombo, 1);
     modesLayout->addLayout(p1Row);
 
-    // اللاعب الثاني
     auto* p2Header = new QLabel("PLAYER 2 SETTINGS", modesBox);
     p2Header->setObjectName("StatRowHighlight");
     modesLayout->addWidget(p2Header);
@@ -403,10 +528,6 @@ void MainWindow::setupUi() {
     rulesBodyLabel->setObjectName("RulesText");
     rulesBodyLabel->setWordWrap(true);
 
-    leftLayout->addWidget(gameTitleLabel);
-    leftLayout->addWidget(gameSubtitleLabel);
-    leftLayout->addWidget(turnBox);
-    leftLayout->addWidget(modesBox);
     startGameBtn = new QPushButton("START THE GAME", leftCard);
     startGameBtn->setObjectName("StartGameBtn");
     startGameBtn->setCursor(Qt::PointingHandCursor);
@@ -420,14 +541,11 @@ void MainWindow::setupUi() {
     leftLayout->addWidget(statsBox);
     leftLayout->addWidget(rulesBodyLabel);
     leftLayout->addStretch();
-    leftLayout->addWidget(statsBox);
-    leftLayout->addWidget(rulesBodyLabel);
-    leftLayout->addStretch();
 
     mainColumnsLayout->addWidget(leftCard);
 
     // ---------- العمود الأوسط: شبكة اللعب ----------
-    auto* centerCard = new QFrame(this);
+    auto* centerCard = new QFrame(arenaPage);
     centerCard->setObjectName("PanelCard");
     auto* centerLayout = new QVBoxLayout(centerCard);
     centerLayout->setContentsMargins(24, 24, 24, 20);
@@ -452,7 +570,7 @@ void MainWindow::setupUi() {
     mainColumnsLayout->addWidget(centerCard, 1);
 
     // ---------- العمود الأيمن ----------
-    auto* rightCard = new QFrame(this);
+    auto* rightCard = new QFrame(arenaPage);
     rightCard->setObjectName("PanelCard");
     rightCard->setFixedWidth(310);
     auto* rightLayout = new QVBoxLayout(rightCard);
@@ -490,9 +608,11 @@ void MainWindow::setupUi() {
 
     mainColumnsLayout->addWidget(rightCard);
 
+    centralStack->addWidget(startScreenPage);
+    centralStack->addWidget(arenaPage);
+
     setupVictoryOverlayAndAudio();
 }
-
 void MainWindow::applyPaletteStyleSheet() {
     setStyleSheet(R"(
         QWidget#CentralRoot {
@@ -678,6 +798,47 @@ void MainWindow::applyPaletteStyleSheet() {
         QPushButton#MainMenuBtn:hover {
             background-color: #FFD8C7;
         }
+       QLabel#CinemaTitle {
+            color: #FFC857;
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+        }
+        QLabel#CinemaSubtitle {
+            color: #FFD8C7;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+        }
+        QPushButton#StartGameCardBtn {
+            background-color: qlineargradient(
+                x1:0, y1:0, x2:1, y2:1,
+                stop:0 #6C2E7B,
+                stop:0.55 #4A1E63,
+                stop:1 #0D3B66
+            );
+            color: #FFD8C7;
+            border: 2px solid #8B7FD6;
+            border-radius: 18px;
+            font-size: 18px;
+            font-weight: 800;
+            padding: 18px 22px;
+            text-align: left;
+        }
+        QPushButton#StartGameCardBtn:hover {
+            background-color: qlineargradient(
+                x1:0, y1:0, x2:1, y2:1,
+                stop:0 #FF8A5B,
+                stop:1 #FFC857
+            );
+            color: #0D3B66;
+            border: 2px solid #FFC857;
+        }
+        QPushButton#StartGameCardBtn:pressed {
+            background-color: #FFC857;
+            color: #0D3B66;
+            border: 2px solid #FFD8C7;
+        }
     )");
 }
 
@@ -703,6 +864,7 @@ void MainWindow::updateHistoryVisibility() {
 }
 
 void MainWindow::toggleMainMenuDrawer() {
+    playButtonClickSound();
     drawerAnim->stop();
     if (!isDrawerOpen) {
         drawerAnim->setStartValue(topDrawer->maximumHeight());
@@ -735,6 +897,7 @@ void MainWindow::onGameSelected(int index) {
 }
 
 void MainWindow::onRestartClicked() {
+    playButtonClickSound();
     hideVictoryOverlay();
     startGame(currentGameId);
 }
@@ -744,6 +907,9 @@ void MainWindow::onPlayerModeChanged() {
 }
 
 void MainWindow::startGame(GameId id) {
+    hasSelectedOrigin = false;
+    selectedFromRow = -1;
+    selectedFromCol = -1;
     hideVictoryOverlay();
     currentGameId = id;
     moveCounter = 0;
@@ -798,6 +964,8 @@ void MainWindow::startGame(GameId id) {
                 if (id == GameId::MISERE)       return std::make_shared<MisereMinimaxPlayer>(name, sym);
                 if (id == GameId::GAME_11_INFINITY)   return std::make_shared<InfinitySmartAI>(name, sym);
                 if (id == GameId::SUS)          return std::make_shared<bgf::RandomPlayer<char>>(name, sym);
+                if (id == GameId::FOUR_BY_FOUR)    return std::make_shared<FourByFourSmartAI>(name, sym);
+                if (id == GameId::GAME_10_PYRAMID) return std::make_shared<PyramidSmartAI>(name, sym);
             }
             return std::make_shared<bgf::Player<char>>(name, sym, bgf::PlayerType::HUMAN);
             };
@@ -813,6 +981,8 @@ void MainWindow::startGame(GameId id) {
         else if (id == GameId::FIVE_BY_FIVE)  charBoard = std::make_shared<FiveByFiveBoard>();
         else if (id == GameId::WORD)          charBoard = std::make_shared<WordBoard>();
         else if (id == GameId::DIAMOND)       charBoard = std::make_shared<DiamondBoard>();
+        else if (id == GameId::FOUR_BY_FOUR)    charBoard = std::make_shared<FourByFourBoard>();
+        else if (id == GameId::GAME_10_PYRAMID) charBoard = std::make_shared<PyramidBoard>();
 
         std::array<std::shared_ptr<bgf::Player<char>>, 2> players = {
             makeCharPlayer(p1Name, s1, p1Type),
@@ -834,6 +1004,7 @@ void MainWindow::startGame(GameId id) {
     updateTurnAndStatsUI();
 }
 void MainWindow::onStartGameClicked() {
+    playButtonClickSound();
     if (matchStarted) return;
     matchStarted = true;
     if (startGameBtn) {
@@ -861,6 +1032,12 @@ void MainWindow::buildGrid(int rows, int cols) {
 
             if (currentGameId == GameId::DIAMOND && (std::abs(r - 2) + std::abs(c - 2) > 2)) {
                 cell->setVisible(false);
+            }
+            if (currentGameId == GameId::GAME_10_PYRAMID) {
+                bool validPyCell = (r == 0 && c == 2) ||
+                    (r == 1 && c >= 1 && c <= 3) ||
+                    (r == 2 && c >= 0 && c <= 4);
+                cell->setVisible(validPyCell);
             }
 
             connect(cell, &GameCellWidget::clicked, this, &MainWindow::onBoardCellClicked);
@@ -950,7 +1127,74 @@ void MainWindow::onBoardCellClicked(int row, int col) {
             : charEngine->get_current_player().get_symbol();
 
         QString actorName = QString::fromStdString(charEngine->get_current_player().get_name());
+        if (currentGameId == GameId::FOUR_BY_FOUR) {
+            char curSym = charEngine->get_current_player().get_symbol();
+            char cellSym = charBoard->get_cell(row, col);
+
+            if (!hasSelectedOrigin) {
+                if (cellSym == curSym) {
+                    hasSelectedOrigin = true;
+                    selectedFromRow = row;
+                    selectedFromCol = col;
+                    turnStatusLabel->setText(QString("Selected (%1, %2)\nNow pick empty neighbor").arg(row).arg(col));
+                }
+                return;
+            }
+
+            if (cellSym == curSym) {
+                selectedFromRow = row;
+                selectedFromCol = col;
+                turnStatusLabel->setText(QString("Selected (%1, %2)\nNow pick empty neighbor").arg(row).arg(col));
+                return;
+            }
+
+            bgf::Move<char> move(row, col, curSym, selectedFromRow, selectedFromCol);
+            hasSelectedOrigin = false;
+            if (charEngine->submit_move(move)) {
+                ++moveCounter;
+                appendHistory(QString("Turn %1: %2 moved (%3,%4) → (%5,%6)")
+                    .arg(moveCounter).arg(actorName).arg(selectedFromRow).arg(selectedFromCol).arg(row).arg(col));
+                refreshBoardUI();
+                updateTurnAndStatsUI();
+                triggerAiTurnIfNeeded();
+            }
+            return;
+        }
         bgf::Move<char> move(row, col, sym);
+
+        if (currentGameId == GameId::FOUR_BY_FOUR) {
+    char curSym = charEngine->get_current_player().get_symbol();
+    char cellSym = charBoard->get_cell(row, col);
+
+    if (!hasSelectedOrigin) {
+        if (cellSym == curSym) {
+            hasSelectedOrigin = true;
+            selectedFromRow = row;
+            selectedFromCol = col;
+            turnStatusLabel->setText(QString("Selected (%1, %2)\nNow pick empty neighbor").arg(row).arg(col));
+        }
+        return;
+    }
+
+    if (cellSym == curSym) {
+        selectedFromRow = row;
+        selectedFromCol = col;
+        turnStatusLabel->setText(QString("Selected (%1, %2)\nNow pick empty neighbor").arg(row).arg(col));
+        return;
+    }
+
+    bgf::Move<char> move(row, col, curSym, selectedFromRow, selectedFromCol);
+    hasSelectedOrigin = false;
+    if (charEngine->submit_move(move)) {
+        ++moveCounter;
+        appendHistory(QString("Turn %1: %2 moved (%3,%4) → (%5,%6)")
+            .arg(moveCounter).arg(actorName).arg(selectedFromRow).arg(selectedFromCol).arg(row).arg(col));
+        refreshBoardUI();
+        updateTurnAndStatsUI();
+        triggerAiTurnIfNeeded();
+    }
+    return;
+}
 
         if (charEngine->submit_move(move)) {
             ++moveCounter;
@@ -961,6 +1205,7 @@ void MainWindow::onBoardCellClicked(int row, int col) {
             triggerAiTurnIfNeeded();
         }
     }
+
 }
 
 void MainWindow::triggerAiTurnIfNeeded() {
@@ -1158,6 +1403,7 @@ void MainWindow::setupVictoryOverlayAndAudio() {
     viewBoardOverlayBtn->setObjectName("MainMenuBtn");
     viewBoardOverlayBtn->setCursor(Qt::PointingHandCursor);
     connect(viewBoardOverlayBtn, &QPushButton::clicked, this, [this]() {
+        playButtonClickSound();
         if (victoryOverlay) victoryOverlay->hide();
         });
 
@@ -1165,6 +1411,7 @@ void MainWindow::setupVictoryOverlayAndAudio() {
     playAgainOverlayBtn->setObjectName("RestartBtn");
     playAgainOverlayBtn->setCursor(Qt::PointingHandCursor);
     connect(playAgainOverlayBtn, &QPushButton::clicked, this, [this]() {
+        playButtonClickSound();
         hideVictoryOverlay();
         startGame(currentGameId);
         });
@@ -1200,6 +1447,71 @@ void MainWindow::setupVictoryOverlayAndAudio() {
             font-weight: 700;
         }
     )");
+}
+void MainWindow::playButtonClickSound() {
+    if (!soundEnabled) return;
+
+    const int sampleRate = 22050;
+    const int channels = 1;
+    const int bitsPerSample = 16;
+    const double durationSec = 0.045;
+    int totalSamples = static_cast<int>(sampleRate * durationSec);
+
+    QByteArray pcmData;
+    pcmData.resize(totalSamples * static_cast<int>(sizeof(qint16)));
+    auto* samples = reinterpret_cast<qint16*>(pcmData.data());
+
+    const double twoPi = 6.28318530717958647692;
+    for (int i = 0; i < totalSamples; ++i) {
+        double t = static_cast<double>(i) / sampleRate;
+        double progress = static_cast<double>(i) / qMax(1, totalSamples);
+        double env = (1.0 - progress) * qMin(1.0, progress / 0.1);
+        double freq = 880.0 + 320.0 * progress;
+        double sampleVal = std::sin(twoPi * freq * t) * env * 0.22;
+        qint16 s = static_cast<qint16>(qBound(-32767.0, sampleVal * 32767.0, 32767.0));
+        samples[i] = qToLittleEndian<qint16>(s);
+    }
+
+    const quint32 byteRate = sampleRate * channels * (bitsPerSample / 8);
+    const quint16 blockAlign = channels * (bitsPerSample / 8);
+    const quint32 dataSize = static_cast<quint32>(pcmData.size());
+    const quint32 chunkSize = 36 + dataSize;
+
+    QByteArray wav;
+    wav.reserve(44 + static_cast<int>(dataSize));
+    wav.append("RIFF", 4);
+
+    auto appendU32LE = [&wav](quint32 v) {
+        char buf[4];
+        qToLittleEndian<quint32>(v, buf);
+        wav.append(buf, 4);
+        };
+    auto appendU16LE = [&wav](quint16 v) {
+        char buf[2];
+        qToLittleEndian<quint16>(v, buf);
+        wav.append(buf, 2);
+        };
+
+    appendU32LE(chunkSize);
+    wav.append("WAVEfmt ", 8);
+    appendU32LE(16);
+    appendU16LE(1);
+    appendU16LE(channels);
+    appendU32LE(sampleRate);
+    appendU32LE(byteRate);
+    appendU16LE(blockAlign);
+    appendU16LE(bitsPerSample);
+    wav.append("data", 4);
+    appendU32LE(dataSize);
+    wav.append(pcmData);
+
+    const QString clickPath = QDir::tempPath() + "/fcai_ui_click.wav";
+    QFile f(clickPath);
+    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        f.write(wav);
+        f.close();
+        PlaySoundA(clickPath.toLocal8Bit().constData(), NULL, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
+    }
 }
 
 void MainWindow::playVictoryFanfareSynthesized() {
@@ -1439,4 +1751,5 @@ void MainWindow::hideVictoryOverlay() {
     if (centralWidget()) {
         centralWidget()->update();
     }
+
 }
