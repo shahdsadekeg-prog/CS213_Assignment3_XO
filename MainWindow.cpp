@@ -174,9 +174,10 @@ void MainWindow::initGamesCatalog() {
         { GameId::GAME_11_INFINITY, "Infinity", "INFINITY TIC-TAC-TOE",
           "3x3 Grid • Oldest mark vanishes after 6 moves",
           "Only 6 marks stay on the board; from the 7th move onward, the oldest mark vanishes!",
-          true, true } 
+          true, true }
     };
 }
+
 QIcon MainWindow::buildGameIcon(GameId id) const {
     const int sz = 64;
     QPixmap pm(sz, sz);
@@ -185,7 +186,6 @@ QIcon MainWindow::buildGameIcon(GameId id) const {
     QPainter p(&pm);
     p.setRenderHint(QPainter::Antialiasing, true);
 
-    // هالة سينمائية ناعمة خلف الأيقونة
     QRadialGradient aura(32.0, 32.0, 30.0);
     aura.setColorAt(0.0, QColor(255, 200, 87, 55));
     aura.setColorAt(0.65, QColor(31, 167, 166, 28));
@@ -194,7 +194,6 @@ QIcon MainWindow::buildGameIcon(GameId id) const {
     p.setPen(Qt::NoPen);
     p.drawEllipse(QRectF(2.0, 2.0, 60.0, 60.0));
 
-    // إطار سينمائي خفيف
     QLinearGradient frameGrad(8.0, 8.0, 56.0, 56.0);
     frameGrad.setColorAt(0.0, QColor("#FFC857"));
     frameGrad.setColorAt(1.0, QColor("#FF8A5B"));
@@ -306,11 +305,11 @@ void MainWindow::setupUi() {
     startHeaderLayout->setSpacing(6);
 
     auto* welcomeTitle = new QLabel("FCAI BOARD GAMES ARENA", startHeaderCard);
-    welcomeTitle->setObjectName("GameTitle");
+    welcomeTitle->setObjectName("CinemaTitle");
     welcomeTitle->setAlignment(Qt::AlignCenter);
 
     auto* welcomeSub = new QLabel("Choose a game to enter the arena", startHeaderCard);
-    welcomeSub->setObjectName("GameSubtitle");
+    welcomeSub->setObjectName("CinemaSubtitle");
     welcomeSub->setAlignment(Qt::AlignCenter);
 
     startHeaderLayout->addWidget(welcomeTitle);
@@ -327,7 +326,7 @@ void MainWindow::setupUi() {
 
     const int colsCount = 4;
     const int totalGames = static_cast<int>(gamesCatalog.size());
-    const int fullRowsEnd = (totalGames / colsCount) * colsCount; // أول 8 كروت (صفين × 4)
+    const int fullRowsEnd = (totalGames / colsCount) * colsCount;
 
     auto createGameCardButton = [this](int idx) -> QPushButton* {
         const auto& g = gamesCatalog[idx];
@@ -347,7 +346,6 @@ void MainWindow::setupUi() {
         cardBtn->setText("   " + titleText);
 
         connect(cardBtn, &QPushButton::clicked, this, [this, idx]() {
-            playButtonClickSound();
             onGameSelected(idx);
             if (gamesCatalog[idx].isImplemented && centralStack && arenaPage) {
                 centralStack->setCurrentWidget(arenaPage);
@@ -407,7 +405,6 @@ void MainWindow::setupUi() {
             btn->setToolTip("Coming soon");
         }
         connect(btn, &QPushButton::clicked, this, [this, i]() {
-            playButtonClickSound();
             onGameSelected(i);
             });
         gameSelectorButtons.push_back(btn);
@@ -613,6 +610,7 @@ void MainWindow::setupUi() {
 
     setupVictoryOverlayAndAudio();
 }
+
 void MainWindow::applyPaletteStyleSheet() {
     setStyleSheet(R"(
         QWidget#CentralRoot {
@@ -798,7 +796,7 @@ void MainWindow::applyPaletteStyleSheet() {
         QPushButton#MainMenuBtn:hover {
             background-color: #FFD8C7;
         }
-       QLabel#CinemaTitle {
+        QLabel#CinemaTitle {
             color: #FFC857;
             font-size: 28px;
             font-weight: 900;
@@ -864,7 +862,6 @@ void MainWindow::updateHistoryVisibility() {
 }
 
 void MainWindow::toggleMainMenuDrawer() {
-    playButtonClickSound();
     drawerAnim->stop();
     if (!isDrawerOpen) {
         drawerAnim->setStartValue(topDrawer->maximumHeight());
@@ -897,7 +894,6 @@ void MainWindow::onGameSelected(int index) {
 }
 
 void MainWindow::onRestartClicked() {
-    playButtonClickSound();
     hideVictoryOverlay();
     startGame(currentGameId);
 }
@@ -1003,8 +999,8 @@ void MainWindow::startGame(GameId id) {
     }
     updateTurnAndStatsUI();
 }
+
 void MainWindow::onStartGameClicked() {
-    playButtonClickSound();
     if (matchStarted) return;
     matchStarted = true;
     if (startGameBtn) {
@@ -1014,6 +1010,7 @@ void MainWindow::onStartGameClicked() {
     updateTurnAndStatsUI();
     triggerAiTurnIfNeeded();
 }
+
 void MainWindow::buildGrid(int rows, int cols) {
     QLayoutItem* item = nullptr;
     while ((item = boardGridLayout->takeAt(0)) != nullptr) {
@@ -1075,7 +1072,6 @@ void MainWindow::buildAuxInputBar() {
         }
     }
     else if (currentGameId == GameId::WORD) {
-        // ترتيب الحروف A-Z في صفّين منظمين (13 حرف في كل صف) بمسافات واضحة
         auxBarContainer->show();
         selectedLetter = 'A';
         for (int idx = 0; idx < 26; ++idx) {
@@ -1160,42 +1156,8 @@ void MainWindow::onBoardCellClicked(int row, int col) {
             }
             return;
         }
+
         bgf::Move<char> move(row, col, sym);
-
-        if (currentGameId == GameId::FOUR_BY_FOUR) {
-    char curSym = charEngine->get_current_player().get_symbol();
-    char cellSym = charBoard->get_cell(row, col);
-
-    if (!hasSelectedOrigin) {
-        if (cellSym == curSym) {
-            hasSelectedOrigin = true;
-            selectedFromRow = row;
-            selectedFromCol = col;
-            turnStatusLabel->setText(QString("Selected (%1, %2)\nNow pick empty neighbor").arg(row).arg(col));
-        }
-        return;
-    }
-
-    if (cellSym == curSym) {
-        selectedFromRow = row;
-        selectedFromCol = col;
-        turnStatusLabel->setText(QString("Selected (%1, %2)\nNow pick empty neighbor").arg(row).arg(col));
-        return;
-    }
-
-    bgf::Move<char> move(row, col, curSym, selectedFromRow, selectedFromCol);
-    hasSelectedOrigin = false;
-    if (charEngine->submit_move(move)) {
-        ++moveCounter;
-        appendHistory(QString("Turn %1: %2 moved (%3,%4) → (%5,%6)")
-            .arg(moveCounter).arg(actorName).arg(selectedFromRow).arg(selectedFromCol).arg(row).arg(col));
-        refreshBoardUI();
-        updateTurnAndStatsUI();
-        triggerAiTurnIfNeeded();
-    }
-    return;
-}
-
         if (charEngine->submit_move(move)) {
             ++moveCounter;
             appendHistory(QString("Turn %1: %2 played (%3, %4) → %5")
@@ -1205,7 +1167,6 @@ void MainWindow::onBoardCellClicked(int row, int col) {
             triggerAiTurnIfNeeded();
         }
     }
-
 }
 
 void MainWindow::triggerAiTurnIfNeeded() {
@@ -1274,7 +1235,6 @@ void MainWindow::refreshBoardUI() {
         }
     }
     else {
-        // عند انتهاء مباراة Memory نكشف الرموز الحقيقية (get_board_matrix) ليرى اللاعبون سبب الفوز
         const auto& mat = (currentGameId == GameId::MEMORY && isGameOver())
             ? charBoard->get_board_matrix()
             : charBoard->get_display_matrix();
@@ -1305,7 +1265,6 @@ void MainWindow::updateTurnAndStatsUI() {
 
     if (isGameOver()) {
         turnStatusLabel->setText("MATCH FINISHED:\n" + currentStatusMessage());
-        // عند نهاية الجولة كشف رموز لوحة Memory
         if (currentGameId == GameId::MEMORY) {
             refreshBoardUI();
         }
@@ -1403,7 +1362,6 @@ void MainWindow::setupVictoryOverlayAndAudio() {
     viewBoardOverlayBtn->setObjectName("MainMenuBtn");
     viewBoardOverlayBtn->setCursor(Qt::PointingHandCursor);
     connect(viewBoardOverlayBtn, &QPushButton::clicked, this, [this]() {
-        playButtonClickSound();
         if (victoryOverlay) victoryOverlay->hide();
         });
 
@@ -1411,7 +1369,6 @@ void MainWindow::setupVictoryOverlayAndAudio() {
     playAgainOverlayBtn->setObjectName("RestartBtn");
     playAgainOverlayBtn->setCursor(Qt::PointingHandCursor);
     connect(playAgainOverlayBtn, &QPushButton::clicked, this, [this]() {
-        playButtonClickSound();
         hideVictoryOverlay();
         startGame(currentGameId);
         });
@@ -1447,71 +1404,6 @@ void MainWindow::setupVictoryOverlayAndAudio() {
             font-weight: 700;
         }
     )");
-}
-void MainWindow::playButtonClickSound() {
-    if (!soundEnabled) return;
-
-    const int sampleRate = 22050;
-    const int channels = 1;
-    const int bitsPerSample = 16;
-    const double durationSec = 0.045;
-    int totalSamples = static_cast<int>(sampleRate * durationSec);
-
-    QByteArray pcmData;
-    pcmData.resize(totalSamples * static_cast<int>(sizeof(qint16)));
-    auto* samples = reinterpret_cast<qint16*>(pcmData.data());
-
-    const double twoPi = 6.28318530717958647692;
-    for (int i = 0; i < totalSamples; ++i) {
-        double t = static_cast<double>(i) / sampleRate;
-        double progress = static_cast<double>(i) / qMax(1, totalSamples);
-        double env = (1.0 - progress) * qMin(1.0, progress / 0.1);
-        double freq = 880.0 + 320.0 * progress;
-        double sampleVal = std::sin(twoPi * freq * t) * env * 0.22;
-        qint16 s = static_cast<qint16>(qBound(-32767.0, sampleVal * 32767.0, 32767.0));
-        samples[i] = qToLittleEndian<qint16>(s);
-    }
-
-    const quint32 byteRate = sampleRate * channels * (bitsPerSample / 8);
-    const quint16 blockAlign = channels * (bitsPerSample / 8);
-    const quint32 dataSize = static_cast<quint32>(pcmData.size());
-    const quint32 chunkSize = 36 + dataSize;
-
-    QByteArray wav;
-    wav.reserve(44 + static_cast<int>(dataSize));
-    wav.append("RIFF", 4);
-
-    auto appendU32LE = [&wav](quint32 v) {
-        char buf[4];
-        qToLittleEndian<quint32>(v, buf);
-        wav.append(buf, 4);
-        };
-    auto appendU16LE = [&wav](quint16 v) {
-        char buf[2];
-        qToLittleEndian<quint16>(v, buf);
-        wav.append(buf, 2);
-        };
-
-    appendU32LE(chunkSize);
-    wav.append("WAVEfmt ", 8);
-    appendU32LE(16);
-    appendU16LE(1);
-    appendU16LE(channels);
-    appendU32LE(sampleRate);
-    appendU32LE(byteRate);
-    appendU16LE(blockAlign);
-    appendU16LE(bitsPerSample);
-    wav.append("data", 4);
-    appendU32LE(dataSize);
-    wav.append(pcmData);
-
-    const QString clickPath = QDir::tempPath() + "/fcai_ui_click.wav";
-    QFile f(clickPath);
-    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        f.write(wav);
-        f.close();
-        PlaySoundA(clickPath.toLocal8Bit().constData(), NULL, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
-    }
 }
 
 void MainWindow::playVictoryFanfareSynthesized() {
@@ -1751,5 +1643,4 @@ void MainWindow::hideVictoryOverlay() {
     if (centralWidget()) {
         centralWidget()->update();
     }
-
 }
