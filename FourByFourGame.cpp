@@ -1,4 +1,4 @@
-#include "D:\Yasmin's games\Yasmin's games\FourByFourGame.h"
+#include "FourByFourGame.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -6,15 +6,9 @@
 #include <limits>
 
 
-// ==================== FourByFourBoard ====================
-
 FourByFourBoard::FourByFourBoard()
     : bgf::Board<char>(4, 4, BLANK) {
-    // Initial layout from the 4x4 Tic-Tac-Toe specification:
-    // Row 0: O X O X
-    // Row 1: . . . .
-    // Row 2: . . . .
-    // Row 3: X O X O
+   
     board[0] = { 'O', 'X', 'O', 'X' };
     board[3] = { 'X', 'O', 'X', 'O' };
 }
@@ -38,7 +32,7 @@ bool FourByFourBoard::update_board(const bgf::Move<char>& move) {
         return false;
     }
 
-    // Must move to an adjacent (horizontal or vertical) empty square; no diagonals or jumps
+   
     int manhattan = std::abs(to_x - from_x) + std::abs(to_y - from_y);
     if (manhattan != 1) {
         return false;
@@ -82,7 +76,6 @@ bool FourByFourBoard::undo_move(const bgf::Move<char>& move) {
 }
 
 bool FourByFourBoard::is_win_symbol(char s) const {
-    // Rows: 3-in-a-row on a 4x4 grid
     for (int r = 0; r < 4; ++r) {
         for (int c = 0; c <= 1; ++c) {
             if (board[r][c] == s && board[r][c + 1] == s && board[r][c + 2] == s) {
@@ -91,7 +84,6 @@ bool FourByFourBoard::is_win_symbol(char s) const {
         }
     }
 
-    // Columns: 3-in-a-row on a 4x4 grid
     for (int c = 0; c < 4; ++c) {
         for (int r = 0; r <= 1; ++r) {
             if (board[r][c] == s && board[r + 1][c] == s && board[r + 2][c] == s) {
@@ -100,7 +92,7 @@ bool FourByFourBoard::is_win_symbol(char s) const {
         }
     }
 
-    // Diagonals (down-right): length 3 windows
+    
     static constexpr std::array<std::array<std::pair<int, int>, 3>, 2> diag_dr = { {
         { { { 0, 1 },{ 1, 2 },{ 2, 3 } } },
         { { { 1, 0 },{ 2, 1 },{ 3, 2 } } }
@@ -113,7 +105,7 @@ bool FourByFourBoard::is_win_symbol(char s) const {
         }
     }
 
-    // Diagonals (down-left): length 3 windows
+    
     static constexpr std::array<std::array<std::pair<int, int>, 3>, 2> diag_dl = { {
         { { { 0, 2 },{ 1, 1 },{ 2, 0 } } },
         { { { 1, 3 },{ 2, 2 },{ 3, 1 } } }
@@ -171,7 +163,7 @@ std::vector<bgf::Move<char>> FourByFourBoard::get_valid_moves(char symbol) const
     return moves;
 }
 
-// ==================== FourByFourSmartAI ====================
+
 
 FourByFourSmartAI::FourByFourSmartAI(std::string name, char symbol)
     : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
@@ -189,17 +181,17 @@ int FourByFourSmartAI::evaluate_board(const FourByFourBoard& b) const {
     if (b.is_win_symbol(opp)) return -10000;
 
     static constexpr std::array<std::array<std::pair<int, int>, 3>, 20> lines = { {
-            // 8 horizontal 3-in-a-row windows
+            
             { { { 0, 0 },{ 0, 1 },{ 0, 2 } } },{ { { 0, 1 },{ 0, 2 },{ 0, 3 } } },
             { { { 1, 0 },{ 1, 1 },{ 1, 2 } } },{ { { 1, 1 },{ 1, 2 },{ 1, 3 } } },
             { { { 2, 0 },{ 2, 1 },{ 2, 2 } } },{ { { 2, 1 },{ 2, 2 },{ 2, 3 } } },
             { { { 3, 0 },{ 3, 1 },{ 3, 2 } } },{ { { 3, 1 },{ 3, 2 },{ 3, 3 } } },
-            // 8 vertical 3-in-a-row windows
+            
             { { { 0, 0 },{ 1, 0 },{ 2, 0 } } },{ { { 1, 0 },{ 2, 0 },{ 3, 0 } } },
             { { { 0, 1 },{ 1, 1 },{ 2, 1 } } },{ { { 1, 1 },{ 2, 1 },{ 3, 1 } } },
             { { { 0, 2 },{ 1, 2 },{ 2, 2 } } },{ { { 1, 2 },{ 2, 2 },{ 3, 2 } } },
             { { { 0, 3 },{ 1, 3 },{ 2, 3 } } },{ { { 1, 3 },{ 2, 3 },{ 3, 3 } } },
-            // 4 diagonal 3-in-a-row windows
+            
             { { { 0, 1 },{ 1, 2 },{ 2, 3 } } },{ { { 1, 0 },{ 2, 1 },{ 3, 2 } } },
             { { { 0, 2 },{ 1, 1 },{ 2, 0 } } },{ { { 1, 3 },{ 2, 2 },{ 3, 1 } } }
         } };
@@ -294,7 +286,6 @@ std::optional<bgf::Move<char>> FourByFourSmartAI::choose_move() {
     return best_move;
 }
 
-// ==================== FourByFourConsoleUI ====================
 
 FourByFourConsoleUI::FourByFourConsoleUI()
     : bgf::ConsoleUI<char>(3) {
