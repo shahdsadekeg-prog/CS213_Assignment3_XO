@@ -1,6 +1,8 @@
 #include "FourInARow_Game.h"
 #include <iostream>
 #include <limits>
+#include <algorithm>
+#include <cmath>
 FourInARowBoard::FourInARowBoard() : bgf::Board<char>(6, 7, BLANK) {}
 bool FourInARowBoard::has_four_in_a_row(char symbol)const {
 	for (int r = 0; r < 6; ++r) {
@@ -90,14 +92,17 @@ FourInARowConsoleUI::FourInARowConsoleUI() : bgf::ConsoleUI<char>(3) {}
 bgf::PlayerType FourInARowConsoleUI::prompt_player_type(const std::string& label) {
 	std::cout << "Choose " << label << " type:\n"
 		<< "1. Human\n"
-		<< "2. Random Computer ";
+		<< "2. Random Computer\n"
+		<< "3. Smart AI\n> ";
 	int choice = 1;
-	while (!(std::cin >> choice) || (choice != 1 && choice != 2)) {		
-			std::cin.clear();
-			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-			std::cout << "Invalid choice. Enter 1 or 2: ";
-		}
-	return (choice == 2) ? bgf::PlayerType::RANDOM : bgf::PlayerType::HUMAN;
+	while (!(std::cin >> choice) || choice < 1 || choice > 3) {
+		std::cin.clear();
+		std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+		std::cout << "Invalid choice. Enter 1, 2, or 3: ";
+	}
+	if (choice == 2) return bgf::PlayerType::RANDOM;
+	if (choice == 3) return bgf::PlayerType::AI;
+	return bgf::PlayerType::HUMAN;
 }
 std::array<std::shared_ptr<bgf::Player<char>>, 2> FourInARowConsoleUI::setup_players() {
 	auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
@@ -107,13 +112,18 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> FourInARowConsoleUI::setup_pla
 		if (type == bgf::PlayerType::RANDOM) {
 			return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
 		}
+		if (type == bgf::PlayerType::AI) {
+			return std::make_shared<FourInARowAIPlayer>(name, symbol);
+		}
 		return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
 		};
-	return {
-		create_player("player 1", 'X'),
-		create_player("player 2",'O')
-	};
-}
+		return{
+			create_player("Player X", 'X'),
+			create_player("Player O", 'O')
+		};
+
+ }
+
 std::optional<bgf::Move<char>> FourInARowConsoleUI::get_human_move(const bgf::Player<char>& player) {
 	int col;
 	std::cout << "\n" << player.get_name() << " (" << player.get_symbol() << "), enter column (0-6): ";
@@ -123,4 +133,64 @@ std::optional<bgf::Move<char>> FourInARowConsoleUI::get_human_move(const bgf::Pl
 		std::cout << "Invalid column. Enter a number between 0 and 6: ";
 	}
 	return bgf::Move<char>(0, col, player.get_symbol());
+}
+int FourInARowAIPlayer::minimax(FourInARowBoard& board, int depth, int alpha, int beta, bool is_max) {
+	char opp = (symbol == 'X') ? 'O' : 'X';
+	bgf::Player<char> p_me("me", symbol, bgf::PlayerType::AI);
+	bgf::Player<char> p_opp("opp", opp, bgf::PlayerType::AI);
+
+	if (board.is_win(p_me)) return 1000 + depth;
+	if (board.is_win(p_opp)) return -1000 - depth;
+	if (board.is_draw(p_me) || depth == 0) return 0;
+
+	if (is_max) {
+		int best = -10000;
+		for (const auto& mv : board.get_valid_moves(symbol)) {
+			auto next_copy = board.clone();
+			auto* next_board = dynamic_cast<FourInARowBoard*>(next_copy.get());
+			next_board->update_board(mv);
+			int val = minimax(*next_board, depth - 1, alpha, beta, false);
+			best = std::max(best, val);
+			alpha = std::max(alpha, best);
+			if (beta <= alpha) break;
+		}
+		return best;
+	}
+	else {
+		int best = 10000;
+		for (const auto& mv : board.get_valid_moves(opp)) {
+			auto next_copy = board.clone();
+			auto* next_board = dynamic_cast<FourInARowBoard*>(next_copy.get());
+			next_board->update_board(mv);
+			int val = minimax(*next_board, depth - 1, alpha, beta, true);
+			best = std::min(best, val);
+			beta = std::min(beta, best);
+			if (beta <= alpha) break;
+		}
+		return best;
+	}
+}
+
+std::optional<bgf::Move<char>> FourInARowAIPlayer::choose_move() {
+	auto copy = get_board_ptr()->clone();
+	auto* sim = dynamic_cast<FourInARowBoard*>(copy.get());
+	if (!sim) return std::nullopt;
+
+	auto moves = sim->get_valid_moves(symbol);
+	if (moves.empty()) return std::nullopt;
+
+	int best_score = -10000;
+	bgf::Move<char> best_move = moves[0];
+	for (const auto& mv : moves) {
+		auto next_copy = sim->clone();
+		auto* next_board = dynamic_cast<FourInARowBoard*>(next_copy.get());
+		next_board->update_board(mv);
+		int score = minimax(*next_board, 4, -10000, 10000, false);
+		score -= std::abs(mv.get_y() - 3);
+		if (score > best_score) {
+			best_score = score;
+			best_move = mv;
+		}
+	}
+	return best_move;
 }

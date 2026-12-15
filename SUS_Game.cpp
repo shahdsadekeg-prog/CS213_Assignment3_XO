@@ -1,6 +1,8 @@
 #include "SUS_Game.h"
 #include <iostream>
 #include <limits>
+#include <algorithm>
+
 SUSBoard::SUSBoard() : bgf::Board<char>(3, 3, BLANK) {}
 int SUSBoard::count_sus() const {
 	int count = 0;
@@ -88,17 +90,19 @@ int SUSBoard::count_sus() const {
 	bgf::PlayerType SUSConsoleUI::prompt_player_type(const std::string& label) {
 		std::cout << "Choose " << label << " type:\n"
 			<< "1. Human\n"
-			<< "2. Random Computer\n> ";
+			<< "2. Random Computer\n"
+			<< "3. AI Player\n> ";
 		int choice = 1;
-		while (!(std::cin >> choice) || choice < 1 || choice > 2) {
+		while (!(std::cin >> choice) || choice < 1 || choice > 3) {
 			std::cin.clear();
 			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-			std::cout << "Invalid choice. Enter 1 or 2: ";
+			std::cout << "Invalid choice. Enter 1, 2, or 3: ";
 		}
-		return (choice == 2) ? bgf::PlayerType::RANDOM : bgf::PlayerType::HUMAN;
-	}
-	
+		if (choice == 2) return bgf::PlayerType::RANDOM;
+		if (choice == 3) return bgf::PlayerType::AI;
+		return bgf::PlayerType::HUMAN;
 
+	}
 	std::array<std::shared_ptr<bgf::Player<char>>, 2> SUSConsoleUI::setup_players() {
 		auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
 			std::string name = prompt_player_name(label);
@@ -106,6 +110,9 @@ int SUSBoard::count_sus() const {
 
 			if (type == bgf::PlayerType::RANDOM) {
 				return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+			}
+			if (type == bgf::PlayerType::AI) {
+				return std::make_shared<SUSAIPlayer>(name, symbol);
 			}
 			return std::make_shared<bgf::Player<char>>(name,symbol,bgf::PlayerType::HUMAN);
 			};
@@ -126,3 +133,45 @@ int SUSBoard::count_sus() const {
 		}
 		return bgf::Move<char>(x, y, player.get_symbol());
 	}
+
+	int SUSAIPlayer::minimax(SUSBoard& board, bool is_max, int depth) {
+		char oop = (symbol == 'S') ? 'U' : 'S';
+		bgf::Player<char> p_me("me", symbol, bgf::PlayerType::AI);
+		bgf::Player<char> p_opp("opp", oop, bgf::PlayerType::AI);
+		if (board.is_win(p_me)) return 100 - depth;
+		if (board.is_win(p_opp)) return -100 + depth;
+		if (board.is_draw(p_me)) return 0;
+		int best = is_max ? -1000 : 1000;
+		for (const auto& mv : board.get_valid_moves(is_max ? symbol : oop)) {
+			auto next_copy = board.clone();
+			auto* next_board = dynamic_cast<SUSBoard*>(next_copy.get());
+			next_board->update_board(mv);
+			int val = minimax(*next_board, !is_max, depth + 1);
+			best = is_max ? std::max(best, val) : std::min(best, val);
+		}
+		return best;
+	}
+
+	std::optional<bgf::Move<char>> SUSAIPlayer::choose_move() {
+		auto copy = get_board_ptr()->clone();
+		auto* sim = dynamic_cast<SUSBoard*>(copy.get());
+		if (!sim) return std::nullopt;
+
+		auto moves = sim->get_valid_moves(symbol);
+		if (moves.empty()) return std::nullopt;
+
+		int best_score = -1000;
+		bgf::Move<char> best_move = moves[0];
+		for (const auto& mv : moves) {
+			auto next_copy = sim->clone();
+			auto* next_board = dynamic_cast<SUSBoard*>(next_copy.get());
+			next_board->update_board(mv);
+			int score = minimax(*next_board, false, 0);
+			if (score > best_score) {
+				best_score = score;
+				best_move = mv;
+			}
+		}
+		return best_move;
+	}
+	

@@ -168,6 +168,7 @@
     <ClCompile Include="Diamond_Game.cpp" />
     <ClCompile Include="FiveByFive_Game.cpp" />
     <ClCompile Include="FourInARow_Game.cpp" />
+    <ClCompile Include="Infinity_Game.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MainWindow.cpp" />
     <ClCompile Include="main_GUI.cpp" />
@@ -184,6 +185,7 @@
     <ClInclude Include="FiveByFive_Game.h" />
     <ClInclude Include="FourInARow_Game.h" />
     <QtMoc Include="MainWindow.h" />
+    <ClInclude Include="Infinity_Game.h" />
     <ClInclude Include="Memory_Game.h" />
     <ClInclude Include="Misere_Game.h" />
     <ClInclude Include="Numerical_Game.h" />

@@ -38,3 +38,5 @@ public:
 		: bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {}
 	std::optional<bgf::Move<char>> choose_move() override;
 };
+
+
