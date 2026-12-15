@@ -4,7 +4,7 @@
 #include<limits>
 #include<utility>
 #include<cstdlib>
-
+ 
 DiamondBoard::DiamondBoard() :bgf::Board<char>(5, 5, ' ') {
 	for (int r = 0;r < 5;++r)
 		for (int c = 0;c < 5;++c)

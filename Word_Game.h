@@ -9,7 +9,7 @@
 #include <vector>
 
 class WordBoard : public bgf::Board<char> {
-private:
+private: 
     static constexpr char BLANK = ' ';
     static std::unordered_set<std::string> dictionary; 
 

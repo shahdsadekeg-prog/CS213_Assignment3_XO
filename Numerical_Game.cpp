@@ -8,7 +8,7 @@ NumericalBoard::NumericalBoard() :bgf::Board<int>(3, 3, 0) {}
 
 // Returns true if num is outside 1..9 or has already been placed on the board
 bool NumericalBoard::is_number_used(int num) const {
-    if (num < 1 || num>9)
+    if (num < 1 || num>9) 
         return true;
     return used_nums[num];
 }

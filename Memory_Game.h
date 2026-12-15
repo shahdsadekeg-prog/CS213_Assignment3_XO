@@ -9,7 +9,7 @@
 
 // Represents the 3x3 Memory Tic-Tac-Toe board where placed symbols are masked during display
 class MemoryBoard : public bgf::Board<char> {
-private:
+private: 
     static constexpr char BLANK = ' '; 
 
 public:

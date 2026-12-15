@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-class FiveByFiveBoard : public bgf::Board<char> {
+class FiveByFiveBoard : public bgf::Board<char> { 
 private:
     static constexpr char BLANK = ' ';
 

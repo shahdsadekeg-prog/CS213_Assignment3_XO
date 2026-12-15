@@ -10,7 +10,7 @@
 // Represents a 3x3 Numerical Tic-Tac-Toe board where players place digits 1-9 to sum to 15
 class NumericalBoard :public bgf::Board<int> {
 private:
-	std::array<bool, 10> used_nums{}; 
+	std::array<bool, 10> used_nums{};  
 	bool is_line_15(int a, int b, int c) const; 
 	bool valid_for_turn(int num)const; 
 

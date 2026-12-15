@@ -5,7 +5,7 @@
 #include<optional>
 #include<string>
 #include<vector>
-
+ 
 class MisereBoard :public bgf::Board<char> {
 private:
 	bool has_three(char sym) const;

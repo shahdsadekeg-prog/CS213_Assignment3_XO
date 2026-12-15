@@ -16,7 +16,6 @@ bool MemoryBoard::update_board(const bgf::Move<char>& move) {
     int x = move.get_x();
     int y = move.get_y();
     char sym = move.get_symbol();
-
     // Reject moves outside the grid or on already occupied cells
     if (!in_bounds(x, y) || board[x][y] != BLANK) {
         return false;

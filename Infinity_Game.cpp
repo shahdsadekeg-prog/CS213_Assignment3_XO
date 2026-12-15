@@ -13,7 +13,7 @@ bool InfinityBoard::has_three(char sym) const {
 	if (board[0][0] == sym && board[1][1] == sym && board[2][2] == sym) return true;
 	if (board[0][2] == sym && board[1][1] == sym && board[2][0] == sym) return true;
 
-	return false;
+	return false; 
 }
 bool InfinityBoard::update_board(const bgf::Move<char>& move) {
 	int r = move.get_x(), c = move.get_y();

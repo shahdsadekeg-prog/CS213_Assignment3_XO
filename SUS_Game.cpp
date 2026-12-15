@@ -11,7 +11,7 @@ int SUSBoard::count_sus() const {
 			count++;
 		}
 		if (board[0][i] == 'S' && board[1][i] == 'U' && board[2][i] == 'S') {
-			count++;
+			count++; 
 		}
 	}
 	    if (board[0][0] == 'S' && board[1][1] == 'U' && board[2][2] == 'S') {

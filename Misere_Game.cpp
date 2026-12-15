@@ -5,7 +5,7 @@
 #include<utility>
 
 MisereBoard::MisereBoard():bgf::Board<char>(3,3,'.'){}
-bool MisereBoard::has_three(char sym) const {
+bool MisereBoard::has_three(char sym) const { 
 	for (int i = 0; i < 3; ++i)
 	{
 		if (board[i][0] == sym && board[i][1] == sym && board[i][2] == sym) return true;

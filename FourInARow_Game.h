@@ -10,7 +10,7 @@ class FourInARowBoard : public bgf::Board<char> {
 		static constexpr char BLANK = ' ';	
 		bool has_four_in_a_row(char symbol) const;
 public:
-	FourInARowBoard();
+	FourInARowBoard(); 
 	bool update_board(const bgf::Move<char>& move) override;
 	bool is_win(const bgf::Player<char>& player) const override;
 	bool is_draw(const bgf::Player<char>& player) const override;

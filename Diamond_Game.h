@@ -9,7 +9,7 @@
 
 class DiamondBoard : public bgf::Board<char> {
 private:
-	struct LineSegment {
+	struct LineSegment { 
 		int dir;
 		std::vector<std::pair<int,int>> cells;
 	};

@@ -12,7 +12,7 @@ std::unordered_set<std::string> WordBoard::dictionary;
 
 void WordBoard::load_dictionary(const std::string& filename) {
     if (!dictionary.empty()) return; 
-
+     
     std::ifstream file(filename);
     if (!file.is_open()) {
         std::cerr << "Warning: Could not open " << filename << "\n";

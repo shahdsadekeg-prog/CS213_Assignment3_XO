@@ -11,7 +11,7 @@ FiveByFiveBoard::FiveByFiveBoard()
 
 bool FiveByFiveBoard::update_board(const bgf::Move<char>& move) {
     int x = move.get_x();
-    int y = move.get_y();
+    int y = move.get_y(); 
     char sym = move.get_symbol();
 
     if (!in_bounds(x, y) || board[x][y] != BLANK || n_moves >= 24) {

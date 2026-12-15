@@ -11,7 +11,7 @@ class InfinityBoard : public bgf::Board<char> {
 private:
 	std::deque<std::pair<int, int>> move_history;
 	bool has_three(char sym) const;
-public:
+public: 
 	InfinityBoard();
 	bool update_board(const bgf::Move<char>& move) override;
 	bool is_win(const bgf::Player<char>& player) const override;

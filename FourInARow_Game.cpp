@@ -8,7 +8,7 @@ bool FourInARowBoard::has_four_in_a_row(char symbol)const {
 	for (int r = 0; r < 6; ++r) {
 		for (int c = 0; c <= 3; ++c) {
 			if (board[r][c] == symbol && 
-				board[r][c + 1] == symbol &&
+				board[r][c + 1] == symbol && 
 				board[r][c + 2] == symbol &&
 				board[r][c + 3] == symbol) {
 				return true;

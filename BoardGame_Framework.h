@@ -323,7 +323,7 @@ namespace bgf {
                     return (active.get_type() == PlayerType::HUMAN)
                         ? ui->get_human_move(active)
                         : active.choose_move();
-                    };
+                    }; 
 
                 std::optional<Move<T>> move = fetch_move();
                 while (!move || !submit_move(*move)) {
