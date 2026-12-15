@@ -1,0 +1,30 @@
+﻿// File with team details and who did which part of the code
+SECTION:       S7, S8
+
+
+ZIP_FILE:      CS213_A3_S7,S8_part1_20250323_20250291_20250465_20250733.zip
+
+
+ID1:           20250291
+NAME1:         Salma Mohamed
+Assigned games:       #1 SUS, #2 Four-in-a-row
+
+
+ID2:           20250323
+NAME2:         Shahd Ahmed Mohamed
+Assigned games:      #3 5×5 Tic-Tac-Toe, #4 Word Tic-Tac-Toe
+
+
+ID3:           20250465
+NAME3:         Fatma Wael
+Assigned games:      #5 Misère Tic-Tac-Toe, #6 Diamond Tic-Tac-Toe
+
+
+ID4:           20250733
+NAME4:         Yasmin Mohamed
+Assigned games:      #7 4×4 Tic-Tac-Toe, #8 Pyramid Tic-Tac-Toe
+
+
+GITHUB:        https://github.com/shahdsadekeg-prog/CS213_Assignment3_XO.git
+VIDEO_DESIGN:  
+VIDEO_GUI:     

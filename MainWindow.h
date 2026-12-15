@@ -104,6 +104,7 @@ private slots:
     void onRestartClicked();
     void onPlayerModeChanged();
     void updateConfettiFrame();
+    void onStartGameClicked();
 
 private:
     struct ConfettiPiece {
@@ -195,11 +196,13 @@ private:
     QLabel* victoryReasonLabel = nullptr;
     QPushButton* viewBoardOverlayBtn = nullptr;
     QPushButton* playAgainOverlayBtn = nullptr;
+    QPushButton* startGameBtn = nullptr;
 
     QTimer* confettiTimer = nullptr;
     std::vector<ConfettiPiece> confettiPieces;
     bool celebrationShownForCurrentMatch = false;
     bool showConfettiCanvas = false;
     bool soundEnabled = true;
+    bool matchStarted = false;
     std::mt19937 rng{ std::random_device{}() };
 };

@@ -407,6 +407,19 @@ void MainWindow::setupUi() {
     leftLayout->addWidget(gameSubtitleLabel);
     leftLayout->addWidget(turnBox);
     leftLayout->addWidget(modesBox);
+    startGameBtn = new QPushButton("START THE GAME", leftCard);
+    startGameBtn->setObjectName("StartGameBtn");
+    startGameBtn->setCursor(Qt::PointingHandCursor);
+    connect(startGameBtn, &QPushButton::clicked, this, &MainWindow::onStartGameClicked);
+
+    leftLayout->addWidget(gameTitleLabel);
+    leftLayout->addWidget(gameSubtitleLabel);
+    leftLayout->addWidget(turnBox);
+    leftLayout->addWidget(modesBox);
+    leftLayout->addWidget(startGameBtn);
+    leftLayout->addWidget(statsBox);
+    leftLayout->addWidget(rulesBodyLabel);
+    leftLayout->addStretch();
     leftLayout->addWidget(statsBox);
     leftLayout->addWidget(rulesBodyLabel);
     leftLayout->addStretch();
@@ -615,6 +628,22 @@ void MainWindow::applyPaletteStyleSheet() {
             border: none;
             outline: none;
         }
+        QPushButton#StartGameBtn {
+            background-color: #FFC857;
+            color: #0D3B66;
+            border: none;
+            border-radius: 12px;
+            padding: 11px 14px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+        QPushButton#StartGameBtn:hover {
+            background-color: #FFD8C7;
+        }
+        QPushButton#StartGameBtn:disabled {
+            background-color: #1FA7A6;
+            color: #0D3B66;
+        }
         QListWidget#HistoryList::item {
             background-color: #6C2E7B;
             color: #FFD8C7;
@@ -795,9 +824,23 @@ void MainWindow::startGame(GameId id) {
     updateHistoryVisibility();
     refreshBoardUI();
     updateTurnAndStatsUI();
+    matchStarted = false;
+    if (startGameBtn) {
+        startGameBtn->setEnabled(true);
+        startGameBtn->setText("START THE GAME");
+    }
+    updateTurnAndStatsUI();
+}
+void MainWindow::onStartGameClicked() {
+    if (matchStarted) return;
+    matchStarted = true;
+    if (startGameBtn) {
+        startGameBtn->setEnabled(false);
+        startGameBtn->setText("MATCH IN PROGRESS");
+    }
+    updateTurnAndStatsUI();
     triggerAiTurnIfNeeded();
 }
-
 void MainWindow::buildGrid(int rows, int cols) {
     QLayoutItem* item = nullptr;
     while ((item = boardGridLayout->takeAt(0)) != nullptr) {
@@ -880,6 +923,7 @@ void MainWindow::buildAuxInputBar() {
 }
 
 void MainWindow::onBoardCellClicked(int row, int col) {
+    if (!matchStarted || isGameOver()) return;
     if (isGameOver()) return;
 
     if (isNumericalMode()) {
@@ -918,6 +962,7 @@ void MainWindow::onBoardCellClicked(int row, int col) {
 }
 
 void MainWindow::triggerAiTurnIfNeeded() {
+    if (!matchStarted || isGameOver()) return;
     if (isGameOver()) return;
 
     bool isAiTurn = isNumericalMode()
@@ -1013,10 +1058,13 @@ void MainWindow::updateTurnAndStatsUI() {
 
     if (isGameOver()) {
         turnStatusLabel->setText("MATCH FINISHED:\n" + currentStatusMessage());
-        // كشف رموز لوحة Memory عند نهاية الجولة
+        // عند نهاية الجولة كشف رموز لوحة Memory
         if (currentGameId == GameId::MEMORY) {
             refreshBoardUI();
         }
+    }
+    else if (!matchStarted) {
+        turnStatusLabel->setText("READY TO START:\nClick 'START THE GAME'");
     }
     else {
         QString curName = isNumericalMode()
