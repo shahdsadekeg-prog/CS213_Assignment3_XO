@@ -17,7 +17,6 @@ public:
 
     bool is_pyramid_cell(int x, int y) const;
     bool update_board(const bgf::Move<char>& move) override;
-    bool undo_move(const bgf::Move<char>& move) override;
     bool is_win(const bgf::Player<char>& player) const override;
     bool is_win_symbol(char symbol) const;
     bool is_draw(const bgf::Player<char>& player) const override;
@@ -37,11 +36,3 @@ public:
     std::optional<bgf::Move<char>> choose_move() override;
 };
 
-class PyramidConsoleUI : public bgf::ConsoleUI<char> {
-public:
-    PyramidConsoleUI();
-
-    void display_board_matrix(const std::vector<std::vector<char>>& matrix) const override;
-    std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
-    std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
-};

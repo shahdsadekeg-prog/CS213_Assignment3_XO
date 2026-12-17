@@ -106,58 +106,6 @@ std::vector<bgf::Move<char>> FourInARowBoard::get_valid_moves(char symbol) const
 	return moves;
 }
 
-// ==================== Console UI ====================
-
-FourInARowConsoleUI::FourInARowConsoleUI() : bgf::ConsoleUI<char>(3) {}
-
-// Menu for choosing the player type, with input validation.
-bgf::PlayerType FourInARowConsoleUI::prompt_player_type(const std::string& label) {
-	std::cout << "Choose " << label << " type:\n"
-		<< "1. Human\n"
-		<< "2. Random Computer\n"
-		<< "3. Smart AI\n> ";
-	int choice = 1;
-	while (!(std::cin >> choice) || choice < 1 || choice > 3) {
-		std::cin.clear();
-		std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-		std::cout << "Invalid choice. Enter 1, 2, or 3: ";
-	}
-	if (choice == 2) return bgf::PlayerType::RANDOM;
-	if (choice == 3) return bgf::PlayerType::AI;
-	return bgf::PlayerType::HUMAN;
-}
-// Build both players according to the user's choices.
-std::array<std::shared_ptr<bgf::Player<char>>, 2> FourInARowConsoleUI::setup_players() {
-	auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
-		std::string name = prompt_player_name(label);
-		bgf::PlayerType type = prompt_player_type(label);
-
-		if (type == bgf::PlayerType::RANDOM) {
-			return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
-		}
-		if (type == bgf::PlayerType::AI) {
-			return std::make_shared<FourInARowAIPlayer>(name, symbol);
-		}
-		return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
-		};
-	return{
-		create_player("Player X", 'X'),
-		create_player("Player O", 'O')
-	};
-
-}
-
-// Ask for a column (0-6); the row in the Move is unused (0).
-std::optional<bgf::Move<char>> FourInARowConsoleUI::get_human_move(const bgf::Player<char>& player) {
-	int col;
-	std::cout << "\n" << player.get_name() << " (" << player.get_symbol() << "), enter column (0-6): ";
-	while (!(std::cin >> col) || col < 0 || col >= 7) {
-		std::cin.clear();
-		std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-		std::cout << "Invalid column. Enter a number between 0 and 6: ";
-	}
-	return bgf::Move<char>(0, col, player.get_symbol());
-}
 
 // ==================== AI ====================
 

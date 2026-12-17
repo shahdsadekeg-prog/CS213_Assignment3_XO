@@ -139,7 +139,7 @@ void MainWindow::initGamesCatalog() {
         { GameId::FOUR_IN_A_ROW, "Four in a\nRow", "FOUR IN A ROW",
           "6x7 Gravity Grid • Connect 4",
           "Click any column to drop your piece to the lowest empty row.\nFirst to connect 4 wins!",
-          true, false },
+          true, true },
 
         { GameId::MISERE, "Misere", "MISÈRE TIC-TAC-TOE",
           "3x3 Grid • Avoid 3-in-a-row",

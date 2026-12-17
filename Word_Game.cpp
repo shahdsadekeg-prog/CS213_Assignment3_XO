@@ -62,19 +62,6 @@ bool WordBoard::update_board(const bgf::Move<char>& move) {
     return true;
 }
 
-// Remove a letter (for AI backtracking).
-bool WordBoard::undo_move(const bgf::Move<char>& move) {
-    int x = move.get_x();
-    int y = move.get_y();
-
-    if (!in_bounds(x, y) || board[x][y] == BLANK) {
-        return false;
-    }
-
-    board[x][y] = BLANK;
-    --n_moves;
-    return true;
-}
 
 // The game is won as soon as ANY line spells a valid word. The player
 // argument is unused: whoever just moved is the one who completed the word.

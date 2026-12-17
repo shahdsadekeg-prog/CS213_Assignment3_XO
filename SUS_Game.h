@@ -25,10 +25,7 @@ public:
 class SUSConsoleUI :public bgf::ConsoleUI<char> {
 private:
 	bgf::PlayerType prompt_player_type(const std::string& label);
-public:
-	SUSConsoleUI();
-	std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
-	std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
+
 };
 class SUSAIPlayer : public bgf::Player<char> {
 private:
