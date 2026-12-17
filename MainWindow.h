@@ -102,6 +102,7 @@ public:
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
 
+
 private slots:
     void toggleMainMenuDrawer();
     void onGameSelected(int index);
@@ -110,6 +111,8 @@ private slots:
     void onPlayerModeChanged();
     void updateConfettiFrame();
     void onStartGameClicked();
+    void refreshPlayerTypeCombos(bool allowSmartAi);
+
 
 private:
     struct ConfettiPiece {
@@ -122,6 +125,7 @@ private:
         qreal w = 8.0;
         qreal h = 5.0;
         QColor color;
+
     };
 
     void setupUi();

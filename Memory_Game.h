@@ -17,7 +17,6 @@ public:
 
     // Core game state and win/draw evaluation overrides
     bool update_board(const bgf::Move<char>& move) override;
-    bool undo_move(const bgf::Move<char>& move) override;
     bool is_win(const bgf::Player<char>& player) const override;
     bool is_draw(const bgf::Player<char>& player) const override;
 
@@ -27,15 +26,3 @@ public:
     std::vector<std::vector<char>> get_display_matrix() const override;
 };
 
-// Handles console prompts, player setup, and human move input for Memory Tic-Tac-Toe
-class MemoryConsoleUI : public bgf::ConsoleUI<char> {
-protected:
-    bgf::PlayerType prompt_player_type(const std::string& label);
-
-public:
-    MemoryConsoleUI();
-
-    // Configures both players and reads human coordinate inputs
-    std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
-    std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
-};

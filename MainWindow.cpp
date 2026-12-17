@@ -174,8 +174,41 @@ void MainWindow::initGamesCatalog() {
         { GameId::GAME_11_INFINITY, "Infinity", "INFINITY TIC-TAC-TOE",
           "3x3 Grid • Oldest mark vanishes after 6 moves",
           "Only 6 marks stay on the board; from the 7th move onward, the oldest mark vanishes!",
-          true, true }
+          true, false }
+
     };
+}
+void MainWindow::refreshPlayerTypeCombos(bool allowSmartAi) {
+    auto rebuildCombo = [allowSmartAi](QComboBox* combo, int preferredIndex) {
+        if (!combo) return;
+
+        int prevData = combo->currentData().toInt();
+        combo->blockSignals(true);
+        combo->clear();
+
+        combo->addItem("Human", static_cast<int>(bgf::PlayerType::HUMAN));
+        combo->addItem("Random Bot", static_cast<int>(bgf::PlayerType::RANDOM));
+        if (allowSmartAi) {
+            combo->addItem("Smart AI", static_cast<int>(bgf::PlayerType::AI));
+        }
+
+        int targetIdx = combo->findData(prevData);
+        if (targetIdx >= 0) {
+            combo->setCurrentIndex(targetIdx);
+        }
+        else if (preferredIndex >= 0 && preferredIndex < combo->count()) {
+            combo->setCurrentIndex(preferredIndex);
+        }
+        else {
+            combo->setCurrentIndex(0);
+        }
+
+        combo->blockSignals(false);
+        };
+
+    // Player 1 يبدأ افتراضياً Human (index 0)، و Player 2 يبدأ Smart AI (index 2) لو متاح وإلا Random Bot (index 1)
+    rebuildCombo(p1TypeCombo, 0);
+    rebuildCombo(p2TypeCombo, allowSmartAi ? 2 : 1);
 }
 
 QIcon MainWindow::buildGameIcon(GameId id) const {
@@ -577,7 +610,7 @@ void MainWindow::setupUi() {
     auto* historyHeader = new QLabel("MATCH HISTORY", rightCard);
     historyHeader->setObjectName("SectionHeader");
 
-    historyHiddenHintLabel = new QLabel("🔒 Hidden during Memory match.\nAll moves will be revealed once the match finishes!", rightCard);
+    historyHiddenHintLabel = new QLabel(" Hidden during Memory match.\nAll moves will be revealed once the match finishes!", rightCard);
     historyHiddenHintLabel->setObjectName("RulesText");
     historyHiddenHintLabel->setAlignment(Qt::AlignCenter);
     historyHiddenHintLabel->setWordWrap(true);
@@ -903,6 +936,9 @@ void MainWindow::onPlayerModeChanged() {
 }
 
 void MainWindow::startGame(GameId id) {
+    const auto& meta = gamesCatalog[static_cast<int>(id)];
+    refreshPlayerTypeCombos(meta.supportsSmartAI);
+
     hasSelectedOrigin = false;
     selectedFromRow = -1;
     selectedFromCol = -1;
@@ -915,7 +951,6 @@ void MainWindow::startGame(GameId id) {
         gameSelectorButtons[i]->setChecked(i == static_cast<int>(id));
     }
 
-    const auto& meta = gamesCatalog[static_cast<int>(id)];
     gameTitleLabel->setText(meta.fullTitle);
     gameSubtitleLabel->setText(meta.subtitle);
     rulesBodyLabel->setText(meta.rulesText);

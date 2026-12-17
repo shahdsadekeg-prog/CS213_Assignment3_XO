@@ -136,6 +136,7 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <UndefinePreprocessorDefinitions>NOMINMAX;%(UndefinePreprocessorDefinitions)</UndefinePreprocessorDefinitions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>/wd4996 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -155,6 +156,7 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>/wd4996 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -165,7 +167,6 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="D:\Yasmin%27s games\Yasmin%27s games\PyramidGame.cpp" />
     <ClCompile Include="Diamond_Game.cpp" />
     <ClCompile Include="FiveByFive_Game.cpp" />
     <ClCompile Include="FourByFourGame.cpp" />
@@ -178,13 +179,13 @@
     <ClCompile Include="Misere_Game.cpp" />
     <ClCompile Include="moc_MainWindow.cpp" />
     <ClCompile Include="Numerical_Game.cpp" />
+    <ClCompile Include="PyramidGame.cpp" />
     <ClCompile Include="SUS_Game.cpp" />
     <ClCompile Include="Word_Game.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BoardGame_Framework.h" />
     <ClInclude Include="D:\Yasmin%27s games\Yasmin%27s games\FourByFourGame.h" />
-    <ClInclude Include="D:\Yasmin%27s games\Yasmin%27s games\PyramidGame.h" />
     <ClInclude Include="Diamond_Game.h" />
     <ClInclude Include="FiveByFive_Game.h" />
     <ClInclude Include="FourInARow_Game.h" />
@@ -193,6 +194,7 @@
     <ClInclude Include="Memory_Game.h" />
     <ClInclude Include="Misere_Game.h" />
     <ClInclude Include="Numerical_Game.h" />
+    <ClInclude Include="PyramidGame.h" />
     <ClInclude Include="SUS_Game.h" />
     <ClInclude Include="Word_Game.h" />
   </ItemGroup>
