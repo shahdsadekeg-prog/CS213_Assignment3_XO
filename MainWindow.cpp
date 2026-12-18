@@ -993,7 +993,6 @@ void MainWindow::startGame(GameId id) {
                 if (id == GameId::WORD)         return std::make_shared<WordSmartAI>(name, sym);
                 if (id == GameId::DIAMOND)      return std::make_shared<DiamondSmartPlayer>(name, sym);
                 if (id == GameId::MISERE)       return std::make_shared<MisereMinimaxPlayer>(name, sym);
-                if (id == GameId::GAME_11_INFINITY)   return std::make_shared<InfinitySmartAI>(name, sym);
                 if (id == GameId::SUS)          return std::make_shared<bgf::RandomPlayer<char>>(name, sym);
                 if (id == GameId::FOUR_BY_FOUR)    return std::make_shared<FourByFourSmartAI>(name, sym);
                 if (id == GameId::GAME_10_PYRAMID) return std::make_shared<PyramidSmartAI>(name, sym);

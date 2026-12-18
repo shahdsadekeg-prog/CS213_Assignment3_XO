@@ -20,9 +20,3 @@ public:
 	bool game_is_over(const bgf::Player<char>& player) const override;
 	std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
-
-class InfinitySmartAI : public bgf::Player<char> {
-public:
-	InfinitySmartAI(const std::string& name, char symbol);
-	std::optional<bgf::Move<char>> choose_move() override;
-};
