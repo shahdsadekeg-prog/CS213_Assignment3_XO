@@ -59,7 +59,7 @@ bool DiamondBoard::update_board(const bgf::Move<char>& move) {
 }
 bool DiamondBoard::undo_move(const bgf::Move<char>& move) {
 	int x = move.get_x(), y = move.get_y();
-	if (!is_diamond(x, y) || board[x][y] != '.') return false;
+	if (!is_diamond(x, y) || board[x][y] == '.') return false;
 	board[x][y] = '.';
 	--n_moves;
 	return true;
@@ -100,7 +100,7 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2>DiamondConsoleUI::setup_players
 }
 std::optional<bgf::Move<char>>DiamondConsoleUI::get_human_move(const bgf::Player<char>& player) {
 	int r, c;
-	std::cout << player.get_name() << "(" << player.get_symbol() << ")row col (0-2):";
+	std::cout << player.get_name() << "(" << player.get_symbol() << ")row col (0-4):";
 	if (!(std::cin >> r >> c)) {
 		std::cin.clear();
 		std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
@@ -125,7 +125,7 @@ int DiamondSmartPlayer::minimax(DiamondBoard& board,int depth,bool is_max ,int a
 	int best = is_max ? -100000 : 100000;
 	for (const auto& mv : board.get_valid_moves(is_max ? symbol : opp)) {
 		board.update_board(mv);
-		int val = minimax(board, !is_max, depth + 1,alpha,beta);
+		int val = minimax(board,depth + 1,!is_max,alpha,beta);
 		board.undo_move(mv);
 		if (is_max) {
 			best = std::max(best, val);
