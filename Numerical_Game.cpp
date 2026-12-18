@@ -78,3 +78,71 @@ std::vector<bgf::Move<int>>NumericalBoard::get_valid_moves(int symbol) const {
     }
     return moves;
 }
+
+NumericalConsoleUI::NumericalConsoleUI() :bgf::ConsoleUI<int>(3) {}
+
+// Prints the remaining unused odd or even numbers available to the player
+void NumericalConsoleUI::print_avaliable_numbers(const bgf::Player<int>& player) const {
+    const bgf::Board<int>* base_board = player.get_board_ptr();
+    const NumericalBoard* num_board = dynamic_cast<const NumericalBoard*>(base_board);
+
+    bool odd_size = (player.get_symbol() == 1);
+    std::cout << "Available" << (odd_size ? "odd" : "even") << "numbers:";
+    bool first = true;
+
+    for (int num = (odd_size ? 1 : 2);num <= 9;num += 2) {
+        if (num_board && num_board->is_number_used(num)) continue;
+        if (!first) std::cout << ",";
+        std::cout << num;
+        first = false;
+    }
+    if (first) std::cout << "none";
+    std::cout << "\n";
+}
+
+// Prompts the user to pick Human (1) or Random Computer (2) with input validation
+bgf::PlayerType NumericalConsoleUI::prompt_player_type(const std::string& label) {
+    std::cout << "Choose " << label << " type:\n"
+        << "1. Human\n"
+        << "2. Random Computer\n> ";
+
+    int choice = 1;
+    while (!(std::cin >> choice) || choice < 1 || choice > 2) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Invalid choice. Enter 1 or 2: ";
+    }
+
+    return (choice == 2) ? bgf::PlayerType::RANDOM : bgf::PlayerType::HUMAN;
+}
+
+// Sets up Player 1 (odd numbers, symbol 1) and Player 2 (even numbers, symbol 2)
+std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalConsoleUI::setup_players() {
+    std::string n1 = prompt_player_name("player 1(Odd: 1,3,5,7,9)");
+    bgf::PlayerType t1 = prompt_player_type("player 1");
+
+    std::string n2 = prompt_player_name("player 2(Even: 2,4,6,8)");
+    bgf::PlayerType t2 = prompt_player_type("player 2");
+
+
+    auto make_P = [](const std::string& name, int sym, bgf::PlayerType type)->std::shared_ptr <bgf::Player<int>> {
+        if (type == bgf::PlayerType::RANDOM)
+            return std::make_shared<bgf::RandomPlayer<int>>(name, sym);
+        return std::make_shared<bgf::Player<int>>(name, sym, type);
+        };
+    return { make_P(n1,1,t1),make_P(n2,2,t2) };
+}
+
+// Displays available numbers and reads row, column, and number from standard input
+std::optional<bgf::Move<int>>NumericalConsoleUI::get_human_move(const bgf::Player<int>& player) {
+    print_avaliable_numbers(player);
+    int x, y, num;
+    std::cout << player.get_name() << "enter row (0-2),col(0-2),and number:";
+
+    if (!(std::cin >> x >> y >> num)) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        return std::nullopt;
+    }
+    return bgf::Move<int>(x, y, num);
+}

@@ -105,6 +105,59 @@ std::vector<bgf::Move<char>> SUSBoard::get_valid_moves(char symbol) const {
 	return moves;
 }
 
+// ==================== Console UI ====================
+
+SUSConsoleUI::SUSConsoleUI() : bgf::ConsoleUI<char>(3) {}
+
+// Menu for choosing the player type (human / random / AI), with validation.
+bgf::PlayerType SUSConsoleUI::prompt_player_type(const std::string& label) {
+	std::cout << "Choose " << label << " type:\n"
+		<< "1. Human\n"
+		<< "2. Random Computer\n"
+		<< "3. AI Player\n> ";
+	int choice = 1;
+	while (!(std::cin >> choice) || choice < 1 || choice > 3) {
+		std::cin.clear();
+		std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+		std::cout << "Invalid choice. Enter 1, 2, or 3: ";
+	}
+	if (choice == 2) return bgf::PlayerType::RANDOM;
+	if (choice == 3) return bgf::PlayerType::AI;
+	return bgf::PlayerType::HUMAN;
+
+}
+// Build both players: the first plays 'S', the second plays 'U'.
+std::array<std::shared_ptr<bgf::Player<char>>, 2> SUSConsoleUI::setup_players() {
+	auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
+		std::string name = prompt_player_name(label);
+		bgf::PlayerType type = prompt_player_type(label);
+
+		if (type == bgf::PlayerType::RANDOM) {
+			return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+		}
+		if (type == bgf::PlayerType::AI) {
+			return std::make_shared<SUSAIPlayer>(name, symbol);
+		}
+		return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
+		};
+	return {
+		create_player("Player S", 'S'),
+		create_player("Player U", 'U')
+	};
+}
+
+
+// Read "x y" (both 0-2), re-prompting until the input is valid.
+std::optional<bgf::Move<char>> SUSConsoleUI::get_human_move(const bgf::Player<char>& player) {
+	int x, y;
+	std::cout << "\n" << player.get_name() << " (" << player.get_symbol() << ") , enter x and y (0 to 2): ";
+	while (!(std::cin >> x >> y) || x < 0 || x > 2 || y < 0 || y > 2) {
+		std::cin.clear();
+		std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+		std::cout << "Invalid move. Please enter coordinates within the board.\n";
+	}
+	return bgf::Move<char>(x, y, player.get_symbol());
+}
 
 // ==================== AI ====================
 

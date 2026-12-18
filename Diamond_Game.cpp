@@ -57,7 +57,13 @@ bool DiamondBoard::update_board(const bgf::Move<char>& move) {
 	++n_moves;
 	return true;
 }
-
+bool DiamondBoard::undo_move(const bgf::Move<char>& move) {
+	int x = move.get_x(), y = move.get_y();
+	if (!is_diamond(x, y) || board[x][y] != '.') return false;
+	board[x][y] = '.';
+	--n_moves;
+	return true;
+}
 bool DiamondBoard::is_win(const bgf::Player<char>& player) const {
 	return has_win_lines(player.get_symbol());
 }
@@ -76,7 +82,32 @@ std::vector<bgf::Move<char>> DiamondBoard::get_valid_moves(char symbol) const {
 				moves.emplace_back(r, c, symbol);
 	return moves;
 }
-
+std::array<std::shared_ptr<bgf::Player<char>>, 2>DiamondConsoleUI::setup_players() {
+	std::array<std::shared_ptr<bgf::Player<char>>, 2>players;
+	char syms[2] = { 'x','o' };
+	for (int i = 0;i < 2;++i) {
+		std::string label = "player" + std::to_string(i + 1) + "(" + syms[i] + ")";
+		std::string name = prompt_player_name(label);
+		bgf::PlayerType type = prompt_player_type(label);
+		if (type == bgf::PlayerType::RANDOM)
+			players[i] = std::make_shared<bgf::RandomPlayer<char>>(name, syms[i]);
+		else if (type == bgf::PlayerType::AI)
+			players[i] = std::make_shared<DiamondSmartPlayer>(name, syms[i]);
+		else
+			players[i] = std::make_shared<bgf::Player<char>>(name, syms[i], bgf::PlayerType::HUMAN);
+	}
+	return players;
+}
+std::optional<bgf::Move<char>>DiamondConsoleUI::get_human_move(const bgf::Player<char>& player) {
+	int r, c;
+	std::cout << player.get_name() << "(" << player.get_symbol() << ")row col (0-2):";
+	if (!(std::cin >> r >> c)) {
+		std::cin.clear();
+		std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+		return std::nullopt;
+	}
+	return bgf::Move<char>(r, c, player.get_symbol());
+}
 int DiamondSmartPlayer::evalute(const DiamondBoard& board) const {
 	char opp = (symbol == 'x') ? 'o' : 'x';
 	int score = (board.count_lines(symbol, 3) * 25 + board.count_lines(symbol, 4) * 80) - (board.count_lines(opp, 3) * 25 + board.count_lines(opp, 4) * 80);

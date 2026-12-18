@@ -27,7 +27,14 @@ bool MisereBoard::update_board(const bgf::Move<char>& move) {
 	++n_moves;
 	return true;
 }
-
+// Remove a symbol (used by the AI to backtrack during search).
+bool MisereBoard::undo_move(const bgf::Move<char>& move) {
+	int x = move.get_x(), y = move.get_y();
+	if (!in_bounds(x, y) || board[x][y] == '.') return false;
+	board[x][y] = '.';
+	--n_moves;
+	return true;
+}
 // Misère rule: completing three in a row means you lose.
 bool MisereBoard::is_lose(const bgf::Player<char>& player) const {
 	return has_three(player.get_symbol());
@@ -51,6 +58,38 @@ std::vector<bgf::Move<char>> MisereBoard::get_valid_moves(char symbol) const {
 		for (int c = 0;c < 3;++c)
 			if (board[r][c] == '.') moves.emplace_back(r, c, symbol);
 	return moves;
+}
+
+// ==================== Console UI ====================
+
+// Create the two players; symbols are 'x' and 'o'.
+std::array<std::shared_ptr<bgf::Player<char>>, 2>MisereConsoleUI::setup_players() {
+	std::array<std::shared_ptr<bgf::Player<char>>, 2>players;
+	char syms[2] = { 'x','o' };
+	for (int i = 0;i < 2;++i) {
+		std::string label = "player" + std::to_string(i + 1) + "(" + syms[i] + ")";
+		std::string name = prompt_player_name(label);
+		bgf::PlayerType type = prompt_player_type(label);
+		if (type == bgf::PlayerType::RANDOM)
+			players[i] = std::make_shared<bgf::RandomPlayer<char>>(name, syms[i]);
+		else if (type == bgf::PlayerType::AI)
+			players[i] = std::make_shared<MisereMinimaxPlayer>(name, syms[i]);
+		else
+			players[i] = std::make_shared<bgf::Player<char>>(name, syms[i], bgf::PlayerType::HUMAN);
+	}
+	return players;
+}
+// Read "row col". On bad input, clear the stream and return nullopt
+// so the caller can ask again.
+std::optional<bgf::Move<char>>MisereConsoleUI::get_human_move(const bgf::Player<char>& player) {
+	int r, c;
+	std::cout << player.get_name() << "(" << player.get_symbol() << ")row col (0-2):";
+	if (!(std::cin >> r >> c)) {
+		std::cin.clear();
+		std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+		return std::nullopt;
+	}
+	return bgf::Move<char>(r, c, player.get_symbol());
 }
 
 // ==================== AI ====================
